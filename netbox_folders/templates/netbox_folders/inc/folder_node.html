@@ -74,19 +74,19 @@
                 <td class="text-nowrap">{{ document.size|filesizeformat }}</td>
                 <td>{{ document.description|default:"" }}</td>
                 <td class="text-end text-nowrap nbf-doc-actions">
-                  <a href="{% url 'plugins:netbox_folders:document_download' pk=document.pk %}" class="btn btn-sm btn-ghost-secondary" title="{% trans "Download" %}">
+                  <a href="{% url 'plugins:netbox_folders:document_download' pk=document.pk %}" class="btn btn-sm btn-primary" title="{% trans "Download" %}">
                     <i class="mdi mdi-download"></i>
                   </a>
-                  <a href="{{ document.get_absolute_url }}" class="btn btn-sm btn-ghost-secondary" title="{% trans "Details" %}">
+                  <a href="{{ document.get_absolute_url }}" class="btn btn-sm btn-outline-secondary" title="{% trans "Details" %}">
                     <i class="mdi mdi-information-outline"></i>
                   </a>
                   {% if perms.netbox_folders.change_document %}
-                    <a href="{% url 'plugins:netbox_folders:document_edit' pk=document.pk %}?return_url={{ request.path|urlencode }}" class="btn btn-sm btn-ghost-secondary" title="{% trans "Edit" %}">
-                      <i class="mdi mdi-pencil-outline"></i>
+                    <a href="{% url 'plugins:netbox_folders:document_edit' pk=document.pk %}?return_url={{ request.path|urlencode }}" class="btn btn-sm btn-outline-warning" title="{% trans "Edit" %}">
+                      <i class="mdi mdi-pencil"></i>
                     </a>
                   {% endif %}
                   {% if perms.netbox_folders.delete_document %}
-                    <a href="{% url 'plugins:netbox_folders:document_delete' pk=document.pk %}?return_url={{ request.path|urlencode }}" class="btn btn-sm btn-ghost-secondary nbf-delete" title="{% trans "Delete" %}">
+                    <a href="{% url 'plugins:netbox_folders:document_delete' pk=document.pk %}?return_url={{ request.path|urlencode }}" class="btn btn-sm btn-outline-danger" title="{% trans "Delete" %}">
                       <i class="mdi mdi-trash-can-outline"></i>
                     </a>
                   {% endif %}

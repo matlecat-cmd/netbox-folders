@@ -6,7 +6,7 @@
   réutilisé par le rangement automatique, sans doublon.
 - Visualisation : un clic sur le nom d'un document ouvre les PDF, images et fichiers texte dans le navigateur sans les
   télécharger.
-- Arborescence allégée : chevron de dépliage, un menu « ⋯ » par dossier, et sur chaque document quatre icônes discrètes
+- Arborescence allégée : chevron de dépliage, un menu « ⋯ » par dossier, et sur chaque document quatre icônes
   (télécharger, détails, modifier, supprimer).
 
 ## 0.2.1
