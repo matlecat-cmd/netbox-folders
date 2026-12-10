@@ -103,7 +103,7 @@ réutilise un dossier qui porte déjà exactement le bon nom. Créer les dossier
 
 Les dossiers de mois s'affichent dans l'ordre du calendrier. Un clic sur le nom d'un document l'ouvre dans un nouvel
 onglet sans le télécharger (PDF, images, texte ; les autres formats ouvrent la fiche du document). À droite, quatre
-icônes discrètes : **visualiser**, **télécharger**, **modifier**, **supprimer**. Chaque dossier a aussi son menu **⋯** (ajouter un
+icônes discrètes : **télécharger**, **détails**, **modifier** et **supprimer** (en bout de ligne). Chaque dossier a aussi son menu **⋯** (ajouter un
 document, ajouter un sous-dossier, modifier, supprimer).
 
 Menu **Dossiers** : liste de tous les dossiers et documents, filtrables (objet, dossier, année, période, recherche).
@@ -239,8 +239,8 @@ that already has exactly the right name. Creating year/month folders requires th
 documents can only be filed into a month folder that already exists.
 
 Month folders are displayed in calendar order. Clicking a document name opens it in a new tab without downloading it
-(PDF, images, text; other formats open the document page). On the right, four discreet icons: **view**, **download**,
-**edit**, **delete**. Each folder also has a **⋯** menu (add document, add subfolder, edit, delete).
+(PDF, images, text; other formats open the document page). On the right, four discreet icons: **download**, **details**,
+**edit** and **delete** (last). Each folder also has a **⋯** menu (add document, add subfolder, edit, delete).
 
 The **Folders** menu lists all folders and documents, with filters (object, folder, year, date range, search). Documents
 show up in NetBox global search (name, description, comments; not the PDF contents). The UI is available in English and

@@ -7,7 +7,7 @@
 - Visualisation : un clic sur le nom d'un document ouvre les PDF, images et fichiers texte dans le navigateur sans les
   télécharger.
 - Arborescence allégée : chevron de dépliage, un menu « ⋯ » par dossier, et sur chaque document quatre icônes discrètes
-  (visualiser, télécharger, modifier, supprimer).
+  (télécharger, détails, modifier, supprimer).
 
 ## 0.2.1
 - Arborescence dépliable avec +/−, boutons modifier et supprimer sur chaque document.

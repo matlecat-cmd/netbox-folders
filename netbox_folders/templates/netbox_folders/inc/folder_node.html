@@ -74,16 +74,11 @@
                 <td class="text-nowrap">{{ document.size|filesizeformat }}</td>
                 <td>{{ document.description|default:"" }}</td>
                 <td class="text-end text-nowrap nbf-doc-actions">
-                  {% if document.preview_content_type %}
-                    <a href="{% url 'plugins:netbox_folders:document_preview' pk=document.pk %}" target="_blank" rel="noopener" class="btn btn-sm btn-ghost-secondary" title="{% trans "View" %}">
-                      <i class="mdi mdi-eye-outline"></i>
-                    </a>
-                  {% else %}
-                    {# Garde l'alignement des icônes quand l'aperçu n'est pas possible #}
-                    <span class="btn btn-sm btn-ghost-secondary invisible" aria-hidden="true"><i class="mdi mdi-eye-outline"></i></span>
-                  {% endif %}
                   <a href="{% url 'plugins:netbox_folders:document_download' pk=document.pk %}" class="btn btn-sm btn-ghost-secondary" title="{% trans "Download" %}">
                     <i class="mdi mdi-download"></i>
+                  </a>
+                  <a href="{{ document.get_absolute_url }}" class="btn btn-sm btn-ghost-secondary" title="{% trans "Details" %}">
+                    <i class="mdi mdi-information-outline"></i>
                   </a>
                   {% if perms.netbox_folders.change_document %}
                     <a href="{% url 'plugins:netbox_folders:document_edit' pk=document.pk %}?return_url={{ request.path|urlencode }}" class="btn btn-sm btn-ghost-secondary" title="{% trans "Edit" %}">
