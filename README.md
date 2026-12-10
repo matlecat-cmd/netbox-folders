@@ -41,16 +41,17 @@ Testé sur NetBox 4.7.6 et 4.7.7 (installation neuve, puis montée de version 4.
 
 ### Installation
 
-Depuis le venv de NetBox (`/opt/netbox/venv` dans une installation standard) :
+Prérequis : `git` installé sur le serveur (`sudo apt install git`), NetBox installé dans `/opt/netbox` (installation
+standard).
 
 ```bash
-source /opt/netbox/venv/bin/activate
-pip install "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.3.1"
+sudo /opt/netbox/venv/bin/pip install "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.3.1"
 # pour que /opt/netbox/upgrade.sh le réinstalle à chaque mise à jour de NetBox :
-echo "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.3.1" >> /opt/netbox/local_requirements.txt
+echo "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.3.1" | sudo tee -a /opt/netbox/local_requirements.txt
 ```
 
-Dans `configuration.py` :
+Dans `/opt/netbox/netbox/netbox/configuration.py`, seule la ligne `PLUGINS` est obligatoire ; `PLUGINS_CONFIG` sert
+uniquement à changer les valeurs par défaut ci-dessous :
 
 ```python
 PLUGINS = ['netbox_folders']
@@ -74,12 +75,13 @@ Puis :
 
 ```bash
 cd /opt/netbox/netbox
-python3 manage.py migrate netbox_folders
+sudo /opt/netbox/venv/bin/python3 manage.py migrate netbox_folders
+sudo /opt/netbox/venv/bin/python3 manage.py collectstatic --no-input
 sudo systemctl restart netbox netbox-rq
 ```
 
 Les fichiers sont écrits dans `MEDIA_ROOT/netbox-folders/` : l'utilisateur système qui fait tourner NetBox doit pouvoir y
-écrire (`chown -R netbox /opt/netbox/netbox/media/`). Pensez à inclure ce dossier dans vos sauvegardes : la base
+écrire (`sudo chown -R netbox /opt/netbox/netbox/media/`). Pensez à inclure ce dossier dans vos sauvegardes : la base
 PostgreSQL ne contient que les métadonnées, pas les fichiers.
 
 Si un serveur web est devant NetBox, sa limite de taille d'envoi s'applique avant celle du plugin : le fichier
@@ -180,16 +182,17 @@ Tested on NetBox 4.7.6 and 4.7.7 (fresh install, then upgrade from 4.7.6 to 4.7.
 
 ### Installation
 
-From the NetBox virtual environment (`/opt/netbox/venv` in a standard install):
+Requirements: `git` installed on the server (`sudo apt install git`), NetBox installed in `/opt/netbox` (standard
+install).
 
 ```bash
-source /opt/netbox/venv/bin/activate
-pip install "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.3.1"
+sudo /opt/netbox/venv/bin/pip install "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.3.1"
 # so that /opt/netbox/upgrade.sh reinstalls it on every NetBox upgrade:
-echo "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.3.1" >> /opt/netbox/local_requirements.txt
+echo "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.3.1" | sudo tee -a /opt/netbox/local_requirements.txt
 ```
 
-In `configuration.py`:
+In `/opt/netbox/netbox/netbox/configuration.py`, only the `PLUGINS` line is required; `PLUGINS_CONFIG` is only needed to
+change the defaults below:
 
 ```python
 PLUGINS = ['netbox_folders']
@@ -213,12 +216,13 @@ Then:
 
 ```bash
 cd /opt/netbox/netbox
-python3 manage.py migrate netbox_folders
+sudo /opt/netbox/venv/bin/python3 manage.py migrate netbox_folders
+sudo /opt/netbox/venv/bin/python3 manage.py collectstatic --no-input
 sudo systemctl restart netbox netbox-rq
 ```
 
 Files are stored under `MEDIA_ROOT/netbox-folders/`: the system user running NetBox must be able to write there
-(`chown -R netbox /opt/netbox/netbox/media/`). Include this directory in your backups: the PostgreSQL database only holds
+(`sudo chown -R netbox /opt/netbox/netbox/media/`). Include this directory in your backups: the PostgreSQL database only holds
 the metadata, not the files.
 
 If a web server sits in front of NetBox, its upload limit applies first: NetBox's `contrib/nginx.conf` sets
