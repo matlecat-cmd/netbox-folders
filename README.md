@@ -32,6 +32,7 @@ modifiable). On peut aussi choisir un dossier à la main ou créer ses propres d
 
 | Plugin | NetBox          | Python |
 |--------|-----------------|--------|
+| 0.2.1  | 4.7.6 à 4.7.x   | 3.12+  |
 | 0.2.0  | 4.7.6 à 4.7.x   | 3.12+  |
 | 0.1.0  | 4.7.6 à 4.7.x   | 3.12+  |
 
@@ -43,9 +44,9 @@ Depuis le venv de NetBox (`/opt/netbox/venv` dans une installation standard) :
 
 ```bash
 source /opt/netbox/venv/bin/activate
-pip install "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.2.0"
+pip install "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.2.1"
 # pour que /opt/netbox/upgrade.sh le réinstalle à chaque mise à jour de NetBox :
-echo "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.2.0" >> /opt/netbox/local_requirements.txt
+echo "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.2.1" >> /opt/netbox/local_requirements.txt
 ```
 
 Dans `configuration.py` :
@@ -163,6 +164,7 @@ changed). You can also pick a folder manually or create your own folders.
 
 | Plugin | NetBox          | Python |
 |--------|-----------------|--------|
+| 0.2.1  | 4.7.6 to 4.7.x  | 3.12+  |
 | 0.2.0  | 4.7.6 to 4.7.x  | 3.12+  |
 | 0.1.0  | 4.7.6 to 4.7.x  | 3.12+  |
 
@@ -174,9 +176,9 @@ From the NetBox virtual environment (`/opt/netbox/venv` in a standard install):
 
 ```bash
 source /opt/netbox/venv/bin/activate
-pip install "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.2.0"
+pip install "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.2.1"
 # so that /opt/netbox/upgrade.sh reinstalls it on every NetBox upgrade:
-echo "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.2.0" >> /opt/netbox/local_requirements.txt
+echo "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.2.1" >> /opt/netbox/local_requirements.txt
 ```
 
 In `configuration.py`:
