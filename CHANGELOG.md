@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0
+## 0.3.1
 - Dossiers de mois nommés sans numéro (« Décembre » au lieu de « 12 - Décembre ») et affichés dans l'ordre du calendrier.
   La migration `0002` renomme les dossiers existants à l'ancien format (réversible) ; un dossier à l'ancien format est
   réutilisé par le rangement automatique, sans doublon.
