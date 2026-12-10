@@ -1,20 +1,34 @@
 # netbox-folders
 
+[Français](#français) · [English](#english)
+
+![Démo](docs/images/demo-fr.gif)
+
+---
+
+## Français
+
 Plugin NetBox qui ajoute un onglet **Dossiers** sur les objets NetBox (équipements, baies, sites...) pour ranger des
-documents (comptes rendus d'intervention, rapports, photos) dans une arborescence, par exemple :
+documents (comptes rendus d'intervention, rapports, photos) dans une arborescence, au lieu de tout empiler sur l'objet :
 
 ```
-CLIM-01
+CRAC-01
 ├── 2025
 │   ├── 11 - Novembre
-│   │   ├── CR_202511_1.pdf
-│   │   └── CR_202511_2.pdf
+│   │   └── CR_202511_1.pdf
 │   └── 12 - Décembre
-└── 2026
-    └── 03 - Mars
+├── 2026
+│   ├── 01 - Janvier
+│   └── 03 - Mars
+└── Contrats
 ```
 
-## Compatibilité
+Un document envoyé sans dossier est rangé automatiquement dans `<année> / <mois>` (mois de l'envoi par défaut,
+modifiable). On peut aussi choisir un dossier à la main ou créer ses propres dossiers.
+
+![Onglet Dossiers](docs/images/onglet-dossiers.png)
+
+### Compatibilité
 
 | Plugin | NetBox          | Python |
 |--------|-----------------|--------|
@@ -23,9 +37,9 @@ CLIM-01
 
 Testé sur NetBox 4.7.6 et 4.7.7 (installation neuve, puis montée de version 4.7.6 → 4.7.7 avec le plugin déjà installé).
 
-## Installation
+### Installation
 
-Depuis le venv de NetBox (`/opt/netbox/venv` dans une installation standard), à partir du dépôt Git :
+Depuis le venv de NetBox (`/opt/netbox/venv` dans une installation standard) :
 
 ```bash
 source /opt/netbox/venv/bin/activate
@@ -33,10 +47,6 @@ pip install "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.2.0"
 # pour que /opt/netbox/upgrade.sh le réinstalle à chaque mise à jour de NetBox :
 echo "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.2.0" >> /opt/netbox/local_requirements.txt
 ```
-
-Le dépôt étant privé, le serveur NetBox doit pouvoir s'y authentifier : soit une clé de déploiement SSH en lecture
-seule (`git+ssh://git@github.com/matlecat-cmd/netbox-folders.git@v0.2.0`), soit un jeton GitHub à portée minimale.
-Ne mettez pas de jeton en clair dans `local_requirements.txt` si d'autres personnes ont accès au serveur.
 
 Dans `configuration.py` :
 
@@ -47,8 +57,12 @@ PLUGINS_CONFIG = {
     'netbox_folders': {
         # Objets qui reçoivent l'onglet "Dossiers" (app_label.model)
         'models': ['dcim.device', 'dcim.rack', 'dcim.site', 'dcim.location', 'dcim.powerpanel', 'dcim.powerfeed'],
-        # Taille max d'un fichier envoyé par l'interface, en octets
+        # Taille max d'un fichier envoyé, en octets
         'max_file_size': 25 * 1024 * 1024,
+        # Rangement automatique : format du dossier de mois et noms des mois (stockés tels quels en base)
+        'month_folder_format': '{month:02d} - {month_name}',
+        'month_names': ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+                        'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'],
     },
 }
 ```
@@ -58,7 +72,6 @@ Puis :
 ```bash
 cd /opt/netbox/netbox
 python3 manage.py migrate netbox_folders
-python3 manage.py collectstatic --no-input
 sudo systemctl restart netbox netbox-rq
 ```
 
@@ -70,51 +83,50 @@ Si un serveur web est devant NetBox, sa limite de taille d'envoi s'applique avan
 `contrib/nginx.conf` fourni par NetBox fixe `client_max_body_size 25m` (nginx sans cette directive : 1 Mo). La valeur
 par défaut du plugin (25 Mo) est alignée dessus ; si vous l'augmentez, augmentez aussi celle du serveur web.
 
-## Utilisation
+### Utilisation
 
 1. Ouvrir un équipement (ou une baie...) → onglet **Dossiers** → **Ajouter un document**.
 2. Laisser **Dossier** vide : le document est rangé automatiquement dans `<année> / <mois>` (ex. `2026 / 12 - Décembre`),
-   créés si besoin. Le mois proposé est celui de l'envoi ; on peut en choisir un autre (ex. des CR de janvier envoyés
-   en décembre → `2026 / 01 - Janvier`).
+   créés si besoin. Le mois proposé est celui de l'envoi ; on peut en choisir un autre (ex. des comptes rendus de
+   janvier envoyés en décembre → `2026 / 01 - Janvier`).
 3. Ou choisir un dossier existant : le choix manuel est prioritaire. On peut aussi créer ses propres dossiers
    (**Nouveau dossier**, sous-dossiers), par exemple `Contrats`.
+
+![Formulaire d'envoi](docs/images/formulaire-document.png)
 
 Un document déjà rangé ne bouge pas si on modifie ensuite sa date ou ses informations. Le rangement automatique
 réutilise un dossier qui porte déjà exactement le bon nom. Créer les dossiers année/mois demande la permission
 `add_folder` ; sans elle, on ne peut ranger que dans un mois qui existe déjà.
-
-Les noms des mois et le format du dossier de mois se règlent dans `PLUGINS_CONFIG` (`month_names`,
-`month_folder_format`, défaut `'{month:02d} - {month_name}'`).
 
 Menu **Dossiers** : liste de tous les dossiers et documents, filtrables (objet, dossier, année, période, recherche).
 Les documents apparaissent dans la recherche globale de NetBox (nom, description, commentaires ; pas le contenu des PDF).
 
 ### API REST
 
-Avec un jeton v2 de NetBox 4.7, `$TOKEN` vaut `nbt_<clé>.<jeton>` (en-tête `Bearer`). Un ancien jeton v1 s'utilise
-avec `Authorization: Token <jeton>`.
-
 - `/api/plugins/folders/folders/`
 - `/api/plugins/folders/documents/` (envoi en multipart)
 
-```bash
-# Créer un dossier sur l'équipement 42
-curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  https://netbox/api/plugins/folders/folders/ \
-  -d '{"assigned_object_type": "dcim.device", "assigned_object_id": 42, "name": "2026"}'
+Avec un jeton v2 de NetBox 4.7, `$TOKEN` vaut `nbt_<clé>.<jeton>` (en-tête `Bearer`). Un ancien jeton v1 s'utilise
+avec `Authorization: Token <jeton>`.
 
-# Envoyer un CR rangé automatiquement (mois courant, ou filing_year / filing_month)
+```bash
+# Envoyer un compte rendu rangé automatiquement (mois courant, ou filing_year / filing_month)
 curl -X POST -H "Authorization: Bearer $TOKEN" \
   -F assigned_object_type=dcim.device -F assigned_object_id=42 -F filing_year=2026 -F filing_month=1 \
-  -F file=@CR.pdf https://netbox/api/plugins/folders/documents/
+  -F file=@CR.pdf https://netbox.example.com/api/plugins/folders/documents/
 
-# Envoyer un compte rendu dans le dossier 12
+# Envoyer un document dans le dossier 12
 curl -X POST -H "Authorization: Bearer $TOKEN" \
-  -F folder=12 -F date=2026-03-12 -F "description=Remplacement batteries" -F file=@CR.pdf \
-  https://netbox/api/plugins/folders/documents/
+  -F folder=12 -F "description=Remplacement batteries" -F file=@CR.pdf \
+  https://netbox.example.com/api/plugins/folders/documents/
+
+# Créer un dossier sur l'équipement 42
+curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  https://netbox.example.com/api/plugins/folders/folders/ \
+  -d '{"assigned_object_type": "dcim.device", "assigned_object_id": 42, "name": "Contrats"}'
 ```
 
-## Permissions
+### Permissions
 
 Permissions NetBox classiques : `netbox_folders.{view,add,change,delete}_{folder,document}`, contraintes incluses.
 Le téléchargement passe par `/plugins/folders/documents/<id>/download/`, qui vérifie la permission `view_document`.
@@ -123,7 +135,7 @@ Limite connue : comme les pièces jointes images natives de NetBox, le fichier r
 `/media/netbox-folders/<uuid>/<nom>` à **tout utilisateur connecté** qui connaît cette URL (l'UUID la rend non
 devinable, mais ce n'est pas un contrôle d'accès). Le plugin n'affiche jamais cette URL.
 
-## Comportements à connaître
+### Comportements à connaître
 
 - Un dossier non vide (sous-dossiers ou documents) ne peut pas être supprimé : il faut le vider d'abord.
 - **Supprimer l'objet porteur (équipement, baie...) supprime ses dossiers, documents et fichiers**, comme pour les
@@ -131,6 +143,137 @@ devinable, mais ce n'est pas un contrôle d'accès). Le plugin n'affiche jamais 
 - Remplacer le fichier d'un document supprime l'ancien fichier du disque.
 - Un dossier ne peut avoir comme parent qu'un dossier du même objet.
 
-## Développement
+### Licence
 
-Les migrations ont été générées avec NetBox 4.7.7 et dépendent de `extras.0145` (présente dès 4.7.6).
+[Apache 2.0](LICENSE), comme NetBox.
+
+---
+
+## English
+
+NetBox plugin that adds a **Folders** tab to NetBox objects (devices, racks, sites...) to file documents (service
+reports, maintenance reports, photos) in a folder tree instead of piling them all on the object.
+
+A document uploaded without a folder is filed automatically under `<year> / <month>` (upload month by default, can be
+changed). You can also pick a folder manually or create your own folders.
+
+![Demo](docs/images/demo-en.gif)
+
+### Compatibility
+
+| Plugin | NetBox          | Python |
+|--------|-----------------|--------|
+| 0.2.0  | 4.7.6 to 4.7.x  | 3.12+  |
+| 0.1.0  | 4.7.6 to 4.7.x  | 3.12+  |
+
+Tested on NetBox 4.7.6 and 4.7.7 (fresh install, then upgrade from 4.7.6 to 4.7.7 with the plugin installed).
+
+### Installation
+
+From the NetBox virtual environment (`/opt/netbox/venv` in a standard install):
+
+```bash
+source /opt/netbox/venv/bin/activate
+pip install "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.2.0"
+# so that /opt/netbox/upgrade.sh reinstalls it on every NetBox upgrade:
+echo "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.2.0" >> /opt/netbox/local_requirements.txt
+```
+
+In `configuration.py`:
+
+```python
+PLUGINS = ['netbox_folders']
+
+PLUGINS_CONFIG = {
+    'netbox_folders': {
+        # Object types that get the "Folders" tab (app_label.model)
+        'models': ['dcim.device', 'dcim.rack', 'dcim.site', 'dcim.location', 'dcim.powerpanel', 'dcim.powerfeed'],
+        # Maximum upload size, in bytes
+        'max_file_size': 25 * 1024 * 1024,
+        # Automatic filing: month folder format and month names (stored as-is in the database).
+        # Defaults are in French; for English folder names:
+        'month_folder_format': '{month:02d} - {month_name}',
+        'month_names': ['January', 'February', 'March', 'April', 'May', 'June',
+                        'July', 'August', 'September', 'October', 'November', 'December'],
+    },
+}
+```
+
+Then:
+
+```bash
+cd /opt/netbox/netbox
+python3 manage.py migrate netbox_folders
+sudo systemctl restart netbox netbox-rq
+```
+
+Files are stored under `MEDIA_ROOT/netbox-folders/`: the system user running NetBox must be able to write there
+(`chown -R netbox /opt/netbox/netbox/media/`). Include this directory in your backups: the PostgreSQL database only holds
+the metadata, not the files.
+
+If a web server sits in front of NetBox, its upload limit applies first: NetBox's `contrib/nginx.conf` sets
+`client_max_body_size 25m` (nginx without this directive: 1 MB). The plugin default (25 MB) matches it; if you raise
+it, raise the web server limit too.
+
+### Usage
+
+1. Open a device (or rack...) → **Folders** tab → **Add document**.
+2. Leave **Folder** empty: the document is filed under `<year> / <month>`, created if needed. The suggested month is
+   the upload month; you can pick another one (e.g. January reports uploaded in December).
+3. Or pick an existing folder: a manual choice always wins. You can also create your own folders and subfolders.
+
+![Upload form](docs/images/document-form.png)
+
+A document that has been filed does not move if its date or details are edited later. Automatic filing reuses a folder
+that already has exactly the right name. Creating year/month folders requires the `add_folder` permission; without it,
+documents can only be filed into a month folder that already exists.
+
+The **Folders** menu lists all folders and documents, with filters (object, folder, year, date range, search). Documents
+show up in NetBox global search (name, description, comments; not the PDF contents). The UI is available in English and
+French.
+
+### REST API
+
+- `/api/plugins/folders/folders/`
+- `/api/plugins/folders/documents/` (multipart upload)
+
+With a NetBox 4.7 v2 token, `$TOKEN` is `nbt_<key>.<token>` (`Bearer` header). A legacy v1 token uses
+`Authorization: Token <token>`.
+
+```bash
+# Upload a report with automatic filing (current month, or filing_year / filing_month)
+curl -X POST -H "Authorization: Bearer $TOKEN" \
+  -F assigned_object_type=dcim.device -F assigned_object_id=42 -F filing_year=2026 -F filing_month=1 \
+  -F file=@report.pdf https://netbox.example.com/api/plugins/folders/documents/
+
+# Upload a document into folder 12
+curl -X POST -H "Authorization: Bearer $TOKEN" \
+  -F folder=12 -F "description=Battery replacement" -F file=@report.pdf \
+  https://netbox.example.com/api/plugins/folders/documents/
+
+# Create a folder on device 42
+curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  https://netbox.example.com/api/plugins/folders/folders/ \
+  -d '{"assigned_object_type": "dcim.device", "assigned_object_id": 42, "name": "Contracts"}'
+```
+
+### Permissions
+
+Standard NetBox permissions: `netbox_folders.{view,add,change,delete}_{folder,document}`, constraints included.
+Downloads go through `/plugins/folders/documents/<id>/download/`, which checks the `view_document` permission.
+
+Known limitation: like NetBox's native image attachments, the file is also reachable at
+`/media/netbox-folders/<uuid>/<name>` by **any logged-in user** who knows that URL (the UUID makes it unguessable, but
+it is not an access control). The plugin never displays this URL.
+
+### Good to know
+
+- A folder that is not empty (subfolders or documents) cannot be deleted: empty it first.
+- **Deleting the parent object (device, rack...) deletes its folders, documents and files**, like NetBox's native
+  journal entries and image attachments.
+- Replacing a document's file deletes the old file from disk.
+- A folder's parent must belong to the same object.
+
+### License
+
+[Apache 2.0](LICENSE), like NetBox.
