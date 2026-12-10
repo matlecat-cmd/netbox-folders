@@ -1,0 +1,72 @@
+{% load i18n %}
+<li class="mb-1">
+  <details{% if depth == 0 %} open{% endif %}>
+    <summary class="d-flex align-items-center gap-2 py-1">
+      <i class="mdi mdi-folder-outline text-warning"></i>
+      <a href="{{ folder.get_absolute_url }}" class="fw-bold">{{ folder.name }}</a>
+      <span class="badge text-bg-secondary" title="{% trans "Documents (including subfolders)" %}">{{ folder.total_documents }}</span>
+      {% if folder.description %}<span class="text-muted small">{{ folder.description }}</span>{% endif %}
+      <span class="ms-auto btn-list">
+        {% if perms.netbox_folders.add_document %}
+          <a href="{% url 'plugins:netbox_folders:document_add' %}?folder={{ folder.pk }}&assigned_object_type={{ folder.assigned_object_type_id }}&assigned_object_id={{ folder.assigned_object_id }}&return_url={{ request.path|urlencode }}" class="btn btn-sm btn-outline-primary" title="{% trans "Add document" %}">
+            <i class="mdi mdi-file-upload-outline"></i>
+          </a>
+        {% endif %}
+        {% if perms.netbox_folders.add_folder %}
+          <a href="{% url 'plugins:netbox_folders:folder_add' %}?parent={{ folder.pk }}&assigned_object_type={{ folder.assigned_object_type_id }}&assigned_object_id={{ folder.assigned_object_id }}&return_url={{ request.path|urlencode }}" class="btn btn-sm btn-outline-secondary" title="{% trans "Add subfolder" %}">
+            <i class="mdi mdi-folder-plus-outline"></i>
+          </a>
+        {% endif %}
+        {% if perms.netbox_folders.change_folder %}
+          <a href="{% url 'plugins:netbox_folders:folder_edit' pk=folder.pk %}?return_url={{ request.path|urlencode }}" class="btn btn-sm btn-outline-warning" title="{% trans "Edit" %}">
+            <i class="mdi mdi-pencil"></i>
+          </a>
+        {% endif %}
+        {% if perms.netbox_folders.delete_folder %}
+          <a href="{% url 'plugins:netbox_folders:folder_delete' pk=folder.pk %}?return_url={{ request.path|urlencode }}" class="btn btn-sm btn-outline-danger" title="{% trans "Delete" %}">
+            <i class="mdi mdi-trash-can-outline"></i>
+          </a>
+        {% endif %}
+      </span>
+    </summary>
+    <div class="ms-4">
+      {% if folder.child_list %}
+        <ul class="list-unstyled mb-1">
+          {% for child in folder.child_list %}
+            {% include 'netbox_folders/inc/folder_node.html' with folder=child depth=depth|add:1 %}
+          {% endfor %}
+        </ul>
+      {% endif %}
+      {% if folder.document_list %}
+        <table class="table table-sm table-hover mb-2">
+          <thead>
+            <tr>
+              <th>{% trans "Document" %}</th>
+              <th>{% trans "Date" %}</th>
+              <th>{% trans "Size" %}</th>
+              <th>{% trans "Description" %}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for document in folder.document_list %}
+              <tr>
+                <td><i class="mdi mdi-file-document-outline"></i> <a href="{{ document.get_absolute_url }}">{{ document }}</a></td>
+                <td class="text-nowrap">{{ document.date|default:"—" }}</td>
+                <td class="text-nowrap">{{ document.size|filesizeformat }}</td>
+                <td>{{ document.description|default:"" }}</td>
+                <td class="text-end text-nowrap">
+                  <a href="{% url 'plugins:netbox_folders:document_download' pk=document.pk %}" class="btn btn-sm btn-primary" title="{% trans "Download" %}">
+                    <i class="mdi mdi-download"></i>
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% elif not folder.child_list %}
+        <div class="text-muted small mb-2">{% trans "Empty folder" %}</div>
+      {% endif %}
+    </div>
+  </details>
+</li>

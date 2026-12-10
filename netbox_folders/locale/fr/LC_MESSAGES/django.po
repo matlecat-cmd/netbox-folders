@@ -1,0 +1,215 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "A folder cannot be moved inside itself or one of its subfolders."
+msgstr "Un dossier ne peut pas être déplacé dans lui-même ou dans un de ses sous-dossiers."
+
+msgid "A folder with this name already exists at this level for this object."
+msgstr "Un dossier portant ce nom existe déjà à ce niveau pour cet objet."
+
+msgid "Add"
+msgstr "Ajouter"
+
+msgid "Add document"
+msgstr "Ajouter un document"
+
+msgid "Add subfolder"
+msgstr "Ajouter un sous-dossier"
+
+msgid "Attributes"
+msgstr "Attributs"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Defaults to the file name."
+msgstr "Par défaut : le nom du fichier."
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Document"
+msgstr "Document"
+
+msgid "Documents"
+msgstr "Documents"
+
+msgid "Documents (including subfolders)"
+msgstr "Documents (sous-dossiers compris)"
+
+msgid "Download"
+msgstr "Télécharger"
+
+msgid "Edit"
+msgstr "Modifier"
+
+msgid "Empty folder"
+msgstr "Dossier vide"
+
+msgid "File"
+msgstr "Fichier"
+
+msgid "File is too large ({size} bytes, maximum {max} bytes)."
+msgstr "Fichier trop volumineux ({size} octets, maximum {max} octets)."
+
+msgid "Folder"
+msgstr "Dossier"
+
+msgid "Folder (ID)"
+msgstr "Dossier (ID)"
+
+msgid "Folders"
+msgstr "Dossiers"
+
+msgid "Folders are not enabled for object type {label}."
+msgstr "Les dossiers ne sont pas activés pour le type d'objet {label}."
+
+msgid "From"
+msgstr "Du"
+
+msgid "Intervention or document date."
+msgstr "Date de l'intervention ou du document."
+
+msgid "Leave empty to create a top-level folder."
+msgstr "Laisser vide pour créer un dossier racine."
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "New folder"
+msgstr "Nouveau dossier"
+
+msgid "No"
+msgstr "Non"
+
+msgid "No folders yet. Create one (for example a year such as 2026) to start filing documents."
+msgstr "Aucun dossier pour l'instant. Créez-en un (par exemple une année comme 2026) pour commencer à classer les documents."
+
+msgid "Object"
+msgstr "Objet"
+
+msgid "Object (ID)"
+msgstr "Objet (ID)"
+
+msgid "Object type"
+msgstr "Type d'objet"
+
+msgid "Object type (ID)"
+msgstr "Type d'objet (ID)"
+
+msgid "Object {label} #{pk} does not exist."
+msgstr "L'objet {label} n°{pk} n'existe pas."
+
+msgid "Parent folder"
+msgstr "Dossier parent"
+
+msgid "Parent folder (ID)"
+msgstr "Dossier parent (ID)"
+
+msgid "Path"
+msgstr "Chemin"
+
+msgid "Root folders only"
+msgstr "Dossiers racines uniquement"
+
+msgid "Size"
+msgstr "Taille"
+
+msgid "Subfolders"
+msgstr "Sous-dossiers"
+
+msgid "The file for this document is missing from storage."
+msgstr "Le fichier de ce document est introuvable dans le stockage."
+
+msgid "The parent folder must belong to the same object."
+msgstr "Le dossier parent doit appartenir au même objet."
+
+msgid "To"
+msgstr "Au"
+
+msgid "Year"
+msgstr "Année"
+
+msgid "Yes"
+msgstr "Oui"
+
+msgid "comments"
+msgstr "commentaires"
+
+msgid "date"
+msgstr "date"
+
+msgid "description"
+msgstr "description"
+
+msgid "document"
+msgstr "document"
+
+msgid "documents"
+msgstr "documents"
+
+msgid "file"
+msgstr "fichier"
+
+msgid "folder"
+msgstr "dossier"
+
+msgid "folders"
+msgstr "dossiers"
+
+msgid "name"
+msgstr "nom"
+
+msgid "object ID"
+msgstr "ID de l'objet"
+
+msgid "object type"
+msgstr "type d'objet"
+
+msgid "parent folder"
+msgstr "dossier parent"
+
+msgid "size"
+msgstr "taille"
+
+msgid "Leave empty to file the document automatically in the year / month folder below."
+msgstr "Laisser vide pour ranger automatiquement le document dans le dossier année / mois ci-dessous."
+
+msgid "File under year"
+msgstr "Ranger dans l'année"
+
+msgid "File under month"
+msgstr "Ranger dans le mois"
+
+msgid "Defaults to the current month. Ignored when a folder is selected."
+msgstr "Par défaut : le mois en cours. Ignoré si un dossier est choisi."
+
+msgid "Filing"
+msgstr "Rangement"
+
+msgid "Optional"
+msgstr "Facultatif"
+
+msgid "Select a folder (automatic filing is only available from the \"Folders\" tab of an object)."
+msgstr "Choisissez un dossier (le rangement automatique n'est disponible que depuis l'onglet « Dossiers » d'un objet)."
+
+msgid "Year and month are required for automatic filing."
+msgstr "L'année et le mois sont obligatoires pour le rangement automatique."
+
+msgid "The object of this document does not exist."
+msgstr "L'objet de ce document n'existe pas."
+
+msgid "This month has no folder yet and you are not allowed to create folders."
+msgstr "Ce mois n'a pas encore de dossier et vous n'avez pas le droit de créer des dossiers."
+
+msgid "Invalid month: {month}."
+msgstr "Mois invalide : {month}."
+
+msgid "Folder \"{name}\" does not exist and you are not allowed to create folders."
+msgstr "Le dossier « {name} » n'existe pas et vous n'avez pas le droit de créer des dossiers."

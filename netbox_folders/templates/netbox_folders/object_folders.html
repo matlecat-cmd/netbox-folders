@@ -1,0 +1,35 @@
+{% extends base_template %}
+{% load i18n %}
+
+{% block content %}
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h2 class="card-title mb-0">{% trans "Folders" %}</h2>
+      <span class="btn-list">
+      {% if perms.netbox_folders.add_document %}
+        <a href="{% url 'plugins:netbox_folders:document_add' %}?assigned_object_type={{ object_type.pk }}&assigned_object_id={{ object.pk }}&return_url={{ request.path|urlencode }}" class="btn btn-sm btn-primary">
+          <i class="mdi mdi-file-upload-outline"></i> {% trans "Add document" %}
+        </a>
+      {% endif %}
+      {% if perms.netbox_folders.add_folder %}
+        <a href="{% url 'plugins:netbox_folders:folder_add' %}?assigned_object_type={{ object_type.pk }}&assigned_object_id={{ object.pk }}&return_url={{ request.path|urlencode }}" class="btn btn-sm btn-outline-primary">
+          <i class="mdi mdi-folder-plus-outline"></i> {% trans "New folder" %}
+        </a>
+      {% endif %}
+      </span>
+    </div>
+    <div class="card-body">
+      {% if root_folders %}
+        <ul class="list-unstyled mb-0 netbox-folders-tree">
+          {% for folder in root_folders %}
+            {% include 'netbox_folders/inc/folder_node.html' with folder=folder depth=0 %}
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="text-muted">
+          {% trans "No folders yet. Create one (for example a year such as 2026) to start filing documents." %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

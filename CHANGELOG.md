@@ -1,0 +1,9 @@
+# Changelog
+
+## 0.2.0
+- Rangement automatique des documents dans `<année> / <mois>` de l'objet (mois de l'envoi par défaut, modifiable).
+- Bouton « Ajouter un document » en haut de l'onglet Dossiers ; le choix manuel d'un dossier reste prioritaire.
+- API : `folder` facultatif si `assigned_object_type` / `assigned_object_id` sont fournis (+ `filing_year`, `filing_month`).
+
+## 0.1.0
+- Dossiers et sous-dossiers sur les objets NetBox, documents avec téléchargement contrôlé, API REST, interface en français.

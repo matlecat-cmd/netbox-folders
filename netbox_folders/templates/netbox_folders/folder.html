@@ -1,0 +1,82 @@
+{% extends 'generic/object.html' %}
+{% load helpers %}
+{% load plugins %}
+{% load render_table from django_tables2 %}
+{% load i18n %}
+
+{% block breadcrumbs %}
+  {{ block.super }}
+  {% if object.assigned_object %}
+    <li class="breadcrumb-item"><a href="{{ object.assigned_object_folders_url }}">{{ object.assigned_object }}</a></li>
+  {% endif %}
+  {% for ancestor in object.get_ancestors %}
+    <li class="breadcrumb-item"><a href="{{ ancestor.get_absolute_url }}">{{ ancestor.name }}</a></li>
+  {% endfor %}
+{% endblock %}
+
+{% block title %}{{ object.name }}{% endblock %}
+
+{% block extra_controls %}
+  {% if perms.netbox_folders.add_document %}
+    <a href="{% url 'plugins:netbox_folders:document_add' %}?folder={{ object.pk }}&assigned_object_type={{ object.assigned_object_type_id }}&assigned_object_id={{ object.assigned_object_id }}&return_url={{ object.get_absolute_url }}" class="btn btn-primary">
+      <i class="mdi mdi-file-upload-outline"></i> {% trans "Add document" %}
+    </a>
+  {% endif %}
+  {% if perms.netbox_folders.add_folder %}
+    <a href="{% url 'plugins:netbox_folders:folder_add' %}?parent={{ object.pk }}&assigned_object_type={{ object.assigned_object_type_id }}&assigned_object_id={{ object.assigned_object_id }}&return_url={{ object.get_absolute_url }}" class="btn btn-outline-primary">
+      <i class="mdi mdi-folder-plus-outline"></i> {% trans "Add subfolder" %}
+    </a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+  <div class="row">
+    <div class="col col-12 col-md-6">
+      <div class="card">
+        <h2 class="card-header">{% trans "Folder" %}</h2>
+        <table class="table table-hover attr-table">
+          <tr>
+            <th scope="row">{% trans "Object" %}</th>
+            <td>{{ object.assigned_object|linkify|placeholder }}</td>
+          </tr>
+          <tr>
+            <th scope="row">{% trans "Path" %}</th>
+            <td>{{ object.path }}</td>
+          </tr>
+          <tr>
+            <th scope="row">{% trans "Parent folder" %}</th>
+            <td>{% if object.parent %}<a href="{{ object.parent.get_absolute_url }}">{{ object.parent.name }}</a>{% else %}{{ ''|placeholder }}{% endif %}</td>
+          </tr>
+          <tr>
+            <th scope="row">{% trans "Description" %}</th>
+            <td>{{ object.description|placeholder }}</td>
+          </tr>
+        </table>
+      </div>
+      {% include 'inc/panels/tags.html' %}
+      {% plugin_left_page object %}
+    </div>
+    <div class="col col-12 col-md-6">
+      {% include 'inc/panels/comments.html' %}
+      {% include 'inc/panels/custom_fields.html' %}
+      {% plugin_right_page object %}
+    </div>
+  </div>
+  <div class="row">
+    <div class="col col-md-12">
+      <div class="card">
+        <h2 class="card-header">{% trans "Subfolders" %}</h2>
+        <div class="table-responsive">
+          {% render_table subfolder_table 'inc/table.html' %}
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="card-header">{% trans "Documents" %}</h2>
+        <div class="table-responsive">
+          {% render_table document_table 'inc/table.html' %}
+        </div>
+      </div>
+      {% plugin_full_width_page object %}
+    </div>
+  </div>
+{% endblock %}
