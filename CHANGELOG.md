@@ -4,8 +4,9 @@
 - Dossiers de mois nommés sans numéro (« Décembre » au lieu de « 12 - Décembre ») et affichés dans l'ordre du calendrier.
   La migration `0002` renomme les dossiers existants à l'ancien format (réversible) ; un dossier à l'ancien format est
   réutilisé par le rangement automatique, sans doublon.
-- Bouton « Visualiser » : ouvre les PDF, images et fichiers texte dans le navigateur sans les télécharger.
-- Icône de dépliage plus discrète (chevron).
+- Visualisation : un clic sur le nom d'un document ouvre les PDF, images et fichiers texte dans le navigateur sans les
+  télécharger.
+- Arborescence allégée : chevron de dépliage, un seul menu « ⋯ » par dossier et par document (plus le téléchargement).
 
 ## 0.2.1
 - Arborescence dépliable avec +/−, boutons modifier et supprimer sur chaque document.

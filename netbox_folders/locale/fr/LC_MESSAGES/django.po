@@ -225,3 +225,9 @@ msgstr "Visualiser"
 
 msgid "This file type cannot be previewed."
 msgstr "Ce type de fichier ne peut pas être affiché dans le navigateur."
+
+msgid "Actions"
+msgstr "Actions"
+
+msgid "Details"
+msgstr "Détails"

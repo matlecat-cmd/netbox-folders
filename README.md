@@ -101,8 +101,10 @@ Un document déjà rangé ne bouge pas si on modifie ensuite sa date ou ses info
 réutilise un dossier qui porte déjà exactement le bon nom. Créer les dossiers année/mois demande la permission
 `add_folder` ; sans elle, on ne peut ranger que dans un mois qui existe déjà.
 
-Les dossiers de mois s'affichent dans l'ordre du calendrier. Chaque document a un bouton **visualiser** (PDF,
-images, texte : ouverture dans un nouvel onglet, sans téléchargement), **télécharger**, **modifier** et **supprimer**.
+Les dossiers de mois s'affichent dans l'ordre du calendrier. Un clic sur le nom d'un document l'ouvre dans un nouvel
+onglet sans le télécharger (PDF, images, texte ; les autres formats ouvrent la fiche du document). À droite : le bouton
+**télécharger** et un menu **⋯** (détails, modifier, supprimer). Chaque dossier a aussi son menu **⋯** (ajouter un
+document, ajouter un sous-dossier, modifier, supprimer).
 
 Menu **Dossiers** : liste de tous les dossiers et documents, filtrables (objet, dossier, année, période, recherche).
 Les documents apparaissent dans la recherche globale de NetBox (nom, description, commentaires ; pas le contenu des PDF).
@@ -236,8 +238,9 @@ A document that has been filed does not move if its date or details are edited l
 that already has exactly the right name. Creating year/month folders requires the `add_folder` permission; without it,
 documents can only be filed into a month folder that already exists.
 
-Month folders are displayed in calendar order. Each document has **view** (PDF, images, text: opens in a new tab
-without downloading), **download**, **edit** and **delete** buttons.
+Month folders are displayed in calendar order. Clicking a document name opens it in a new tab without downloading it
+(PDF, images, text; other formats open the document page). On the right: a **download** button and a **⋯** menu
+(details, edit, delete). Each folder also has a **⋯** menu (add document, add subfolder, edit, delete).
 
 The **Folders** menu lists all folders and documents, with filters (object, folder, year, date range, search). Documents
 show up in NetBox global search (name, description, comments; not the PDF contents). The UI is available in English and

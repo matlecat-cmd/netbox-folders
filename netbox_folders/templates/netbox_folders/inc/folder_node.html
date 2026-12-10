@@ -1,34 +1,42 @@
 {% load i18n %}
 <li class="mb-1">
   <details{% if depth == 0 %} open{% endif %}>
-    <summary class="d-flex align-items-center gap-2 py-1" title="{% trans "Expand / collapse" %}">
+    <summary class="d-flex align-items-center gap-2 py-1 nbf-row" title="{% trans "Expand / collapse" %}">
       <i class="mdi mdi-chevron-right nbf-toggle text-secondary"></i>
       <i class="mdi mdi-folder-outline text-warning"></i>
       <a href="{{ folder.get_absolute_url }}" class="fw-bold">{{ folder.name }}</a>
       <span class="badge text-bg-secondary" title="{% trans "Documents (including subfolders)" %}">{{ folder.total_documents }}</span>
       {% if folder.description %}<span class="text-muted small">{{ folder.description }}</span>{% endif %}
-      <span class="ms-auto btn-list">
-        {% if perms.netbox_folders.add_document %}
-          <a href="{% url 'plugins:netbox_folders:document_add' %}?folder={{ folder.pk }}&assigned_object_type={{ folder.assigned_object_type_id }}&assigned_object_id={{ folder.assigned_object_id }}&return_url={{ request.path|urlencode }}" class="btn btn-sm btn-outline-primary" title="{% trans "Add document" %}">
-            <i class="mdi mdi-file-upload-outline"></i>
-          </a>
-        {% endif %}
-        {% if perms.netbox_folders.add_folder %}
-          <a href="{% url 'plugins:netbox_folders:folder_add' %}?parent={{ folder.pk }}&assigned_object_type={{ folder.assigned_object_type_id }}&assigned_object_id={{ folder.assigned_object_id }}&return_url={{ request.path|urlencode }}" class="btn btn-sm btn-outline-secondary" title="{% trans "Add subfolder" %}">
-            <i class="mdi mdi-folder-plus-outline"></i>
-          </a>
-        {% endif %}
-        {% if perms.netbox_folders.change_folder %}
-          <a href="{% url 'plugins:netbox_folders:folder_edit' pk=folder.pk %}?return_url={{ request.path|urlencode }}" class="btn btn-sm btn-outline-warning" title="{% trans "Edit" %}">
-            <i class="mdi mdi-pencil"></i>
-          </a>
-        {% endif %}
-        {% if perms.netbox_folders.delete_folder %}
-          <a href="{% url 'plugins:netbox_folders:folder_delete' pk=folder.pk %}?return_url={{ request.path|urlencode }}" class="btn btn-sm btn-outline-danger" title="{% trans "Delete" %}">
-            <i class="mdi mdi-trash-can-outline"></i>
-          </a>
-        {% endif %}
-      </span>
+      {% if perms.netbox_folders.add_document or perms.netbox_folders.add_folder or perms.netbox_folders.change_folder or perms.netbox_folders.delete_folder %}
+        <span class="ms-auto dropdown nbf-actions">
+          <button type="button" class="btn btn-sm btn-ghost-secondary nbf-more" data-bs-toggle="dropdown" aria-expanded="false" title="{% trans "Actions" %}">
+            <i class="mdi mdi-dots-horizontal"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            {% if perms.netbox_folders.add_document %}
+              <li><a class="dropdown-item" href="{% url 'plugins:netbox_folders:document_add' %}?folder={{ folder.pk }}&assigned_object_type={{ folder.assigned_object_type_id }}&assigned_object_id={{ folder.assigned_object_id }}&return_url={{ request.path|urlencode }}">
+                <i class="mdi mdi-file-upload-outline"></i> {% trans "Add document" %}
+              </a></li>
+            {% endif %}
+            {% if perms.netbox_folders.add_folder %}
+              <li><a class="dropdown-item" href="{% url 'plugins:netbox_folders:folder_add' %}?parent={{ folder.pk }}&assigned_object_type={{ folder.assigned_object_type_id }}&assigned_object_id={{ folder.assigned_object_id }}&return_url={{ request.path|urlencode }}">
+                <i class="mdi mdi-folder-plus-outline"></i> {% trans "Add subfolder" %}
+              </a></li>
+            {% endif %}
+            {% if perms.netbox_folders.change_folder %}
+              <li><a class="dropdown-item" href="{% url 'plugins:netbox_folders:folder_edit' pk=folder.pk %}?return_url={{ request.path|urlencode }}">
+                <i class="mdi mdi-pencil"></i> {% trans "Edit" %}
+              </a></li>
+            {% endif %}
+            {% if perms.netbox_folders.delete_folder %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="{% url 'plugins:netbox_folders:folder_delete' pk=folder.pk %}?return_url={{ request.path|urlencode }}">
+                <i class="mdi mdi-trash-can-outline"></i> {% trans "Delete" %}
+              </a></li>
+            {% endif %}
+          </ul>
+        </span>
+      {% endif %}
     </summary>
     <div class="ms-4">
       {% if folder.child_list %}
@@ -52,29 +60,44 @@
           <tbody>
             {% for document in folder.document_list %}
               <tr>
-                <td><i class="mdi mdi-file-document-outline"></i> <a href="{{ document.get_absolute_url }}">{{ document }}</a></td>
+                <td>
+                  {# Clic sur le nom : aperçu dans un nouvel onglet si le format s'y prête, sinon la fiche du document #}
+                  {% if document.preview_content_type %}
+                    <i class="mdi mdi-file-document-outline"></i>
+                    <a href="{% url 'plugins:netbox_folders:document_preview' pk=document.pk %}" target="_blank" rel="noopener" title="{% trans "View" %}">{{ document }}</a>
+                  {% else %}
+                    <i class="mdi mdi-file-outline"></i>
+                    <a href="{{ document.get_absolute_url }}">{{ document }}</a>
+                  {% endif %}
+                </td>
                 <td class="text-nowrap">{{ document.date|default:"—" }}</td>
                 <td class="text-nowrap">{{ document.size|filesizeformat }}</td>
                 <td>{{ document.description|default:"" }}</td>
                 <td class="text-end text-nowrap">
-                  {% if document.preview_content_type %}
-                    <a href="{% url 'plugins:netbox_folders:document_preview' pk=document.pk %}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary" title="{% trans "View" %}">
-                      <i class="mdi mdi-eye-outline"></i>
-                    </a>
-                  {% endif %}
-                  <a href="{% url 'plugins:netbox_folders:document_download' pk=document.pk %}" class="btn btn-sm btn-primary" title="{% trans "Download" %}">
+                  <a href="{% url 'plugins:netbox_folders:document_download' pk=document.pk %}" class="btn btn-sm btn-ghost-primary" title="{% trans "Download" %}">
                     <i class="mdi mdi-download"></i>
                   </a>
-                  {% if perms.netbox_folders.change_document %}
-                    <a href="{% url 'plugins:netbox_folders:document_edit' pk=document.pk %}?return_url={{ request.path|urlencode }}" class="btn btn-sm btn-outline-warning" title="{% trans "Edit" %}">
-                      <i class="mdi mdi-pencil"></i>
-                    </a>
-                  {% endif %}
-                  {% if perms.netbox_folders.delete_document %}
-                    <a href="{% url 'plugins:netbox_folders:document_delete' pk=document.pk %}?return_url={{ request.path|urlencode }}" class="btn btn-sm btn-outline-danger" title="{% trans "Delete" %}">
-                      <i class="mdi mdi-trash-can-outline"></i>
-                    </a>
-                  {% endif %}
+                  <span class="dropdown">
+                    <button type="button" class="btn btn-sm btn-ghost-secondary nbf-more" data-bs-toggle="dropdown" aria-expanded="false" title="{% trans "Actions" %}">
+                      <i class="mdi mdi-dots-horizontal"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                      <li><a class="dropdown-item" href="{{ document.get_absolute_url }}">
+                        <i class="mdi mdi-information-outline"></i> {% trans "Details" %}
+                      </a></li>
+                      {% if perms.netbox_folders.change_document %}
+                        <li><a class="dropdown-item" href="{% url 'plugins:netbox_folders:document_edit' pk=document.pk %}?return_url={{ request.path|urlencode }}">
+                          <i class="mdi mdi-pencil"></i> {% trans "Edit" %}
+                        </a></li>
+                      {% endif %}
+                      {% if perms.netbox_folders.delete_document %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{% url 'plugins:netbox_folders:document_delete' pk=document.pk %}?return_url={{ request.path|urlencode }}">
+                          <i class="mdi mdi-trash-can-outline"></i> {% trans "Delete" %}
+                        </a></li>
+                      {% endif %}
+                    </ul>
+                  </span>
                 </td>
               </tr>
             {% endfor %}

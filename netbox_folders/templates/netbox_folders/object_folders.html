@@ -7,6 +7,8 @@
     .netbox-folders-tree summary::-webkit-details-marker { display: none; }
     .netbox-folders-tree .nbf-toggle { font-size: 1.1rem; line-height: 1; display: inline-block; transition: transform .15s ease; }
     .netbox-folders-tree details[open] > summary > .nbf-toggle { transform: rotate(90deg); }
+    .netbox-folders-tree .nbf-more { padding: 0 .35rem; }
+    .netbox-folders-tree .btn-sm .mdi { font-size: 1.1rem; }
   </style>
   <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
@@ -38,4 +40,12 @@
       {% endif %}
     </div>
   </div>
+  <script>
+    // Un clic sur le bouton "⋯" (dans la ligne du dossier) ne doit pas replier/déplier le dossier
+    document.querySelectorAll('.netbox-folders-tree .nbf-actions').forEach(function (el) {
+      el.addEventListener('click', function (event) {
+        if (!event.target.closest('a')) { event.preventDefault(); }
+      });
+    });
+  </script>
 {% endblock %}
