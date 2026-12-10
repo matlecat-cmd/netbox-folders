@@ -148,6 +148,20 @@ class Folder(NetBoxModel):
                 })
 
 
+# Formats affichables dans le navigateur sans risque (pas de HTML ni de SVG, qui peuvent contenir du script)
+PREVIEW_CONTENT_TYPES = {
+    '.pdf': 'application/pdf',
+    '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.gif': 'image/gif',
+    '.webp': 'image/webp',
+    '.txt': 'text/plain; charset=utf-8',
+    '.log': 'text/plain; charset=utf-8',
+    '.csv': 'text/plain; charset=utf-8',
+}
+
+
 def document_upload_to(instance, filename):
     """
     Les fichiers sont stockés sous MEDIA_ROOT/netbox-folders/<uuid>/<nom d'origine>. L'UUID évite les collisions
@@ -223,6 +237,11 @@ class Document(NetBoxModel):
     @property
     def assigned_object(self):
         return self.folder.assigned_object if self.folder_id else None
+
+    @property
+    def preview_content_type(self):
+        """Type MIME si le fichier peut être affiché dans le navigateur, sinon None."""
+        return PREVIEW_CONTENT_TYPES.get(os.path.splitext(self.filename)[1].lower())
 
     @property
     def assigned_object_folders_url(self):

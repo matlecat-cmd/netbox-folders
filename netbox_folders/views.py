@@ -12,6 +12,7 @@ from utilities.query import count_related
 from utilities.views import ConditionalLoginRequiredMixin, ViewTab, get_default_template, register_model_view
 
 from . import filtersets, forms, tables
+from .filing import folder_sort_key
 from .models import Document, Folder
 from .utils import get_supported_models
 
@@ -155,6 +156,33 @@ class DocumentDownloadView(ConditionalLoginRequiredMixin, View):
         return FileResponse(fh, as_attachment=True, filename=document.filename)
 
 
+@register_model_view(Document, 'preview', path='view')
+class DocumentPreviewView(ConditionalLoginRequiredMixin, View):
+    """
+    Affiche le fichier dans le navigateur (nouvel onglet) sans le télécharger. Limité aux formats que les
+    navigateurs savent afficher sans risque (PDF, images, texte) : un fichier HTML ou SVG affiché tel quel depuis
+    le domaine de NetBox pourrait exécuter du JavaScript, il reste donc en téléchargement uniquement.
+    """
+    def get(self, request, pk):
+        document = get_object_or_404(Document.objects.restrict(request.user, 'view'), pk=pk)
+        content_type = document.preview_content_type
+        if content_type is None:
+            raise Http404(_('This file type cannot be previewed.'))
+        try:
+            fh = document.file.open('rb')
+        except (FileNotFoundError, OSError):
+            raise Http404(_('The file for this document is missing from storage.'))
+        response = FileResponse(fh, as_attachment=False, filename=document.filename, content_type=content_type)
+        response['X-Content-Type-Options'] = 'nosniff'
+        if content_type != 'application/pdf':
+            # Images et texte : aucune exécution de script possible. (Pas pour les PDF : Chrome refuse d'ouvrir
+            # son lecteur PDF dans une page "sandbox" ; le lecteur PDF isole déjà le contenu du domaine NetBox.)
+            response['Content-Security-Policy'] = (
+                "sandbox; default-src 'none'; img-src 'self'; style-src 'unsafe-inline'"
+            )
+        return response
+
+
 #
 # Onglet "Dossiers" sur les objets NetBox
 #
@@ -204,6 +232,9 @@ class ObjectFoldersView(ConditionalLoginRequiredMixin, View):
             # Un sous-dossier dont le parent n'est pas visible (permissions) est affiché à la racine
             parent_key = folder.parent_id if folder.parent_id in visible_ids else None
             children[parent_key].append(folder)
+        # Tri d'affichage : années, puis mois dans l'ordre du calendrier, puis autres dossiers par nom
+        for key in children:
+            children[key].sort(key=lambda f: folder_sort_key(f.name))
         for folder in folders:
             folder.child_list = children.get(folder.pk, [])
             folder.total_documents = len(folder.document_list)

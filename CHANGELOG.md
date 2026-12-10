@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+- Dossiers de mois nommés sans numéro (« Décembre » au lieu de « 12 - Décembre ») et affichés dans l'ordre du calendrier.
+  La migration `0002` renomme les dossiers existants à l'ancien format (réversible) ; un dossier à l'ancien format est
+  réutilisé par le rangement automatique, sans doublon.
+- Bouton « Visualiser » : ouvre les PDF, images et fichiers texte dans le navigateur sans les télécharger.
+- Icône de dépliage plus discrète (chevron).
+
 ## 0.2.1
 - Arborescence dépliable avec +/−, boutons modifier et supprimer sur chaque document.
 - Formulaires : champs cachés de l'objet porteur masqués, fichier seul champ obligatoire mis en avant.

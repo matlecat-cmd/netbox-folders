@@ -1,6 +1,6 @@
 from netbox.plugins import PluginConfig
 
-__version__ = '0.2.1'
+__version__ = '0.3.0'
 
 
 class NetBoxFoldersConfig(PluginConfig):
@@ -23,8 +23,9 @@ class NetBoxFoldersConfig(PluginConfig):
         ],
         # Taille max d'un fichier envoyé, en octets (None = pas de limite côté plugin)
         'max_file_size': 25 * 1024 * 1024,
-        # Rangement automatique : nom du dossier de mois (sous le dossier de l'année) et noms des mois
-        'month_folder_format': '{month:02d} - {month_name}',
+        # Rangement automatique : nom du dossier de mois (sous le dossier de l'année) et noms des mois.
+        # Ex. '{month:02d} - {month_name}' pour l'ancien format "12 - Décembre".
+        'month_folder_format': '{month_name}',
         'month_names': [
             'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
             'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre',

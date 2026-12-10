@@ -1,6 +1,8 @@
 """
 Rangement automatique d'un document dans un dossier "année / mois" de l'objet porteur.
 """
+import re
+
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 
@@ -13,14 +15,69 @@ DEFAULT_MONTH_NAMES = [
 ]
 
 
+# Ancien format des dossiers de mois (jusqu'à 0.2.x) : "12 - Décembre"
+LEGACY_MONTH_FOLDER_FORMAT = '{month:02d} - {month_name}'
+_LEGACY_RE = re.compile(r'^(\d{1,2})\s*-\s*(.+)$')
+
+
+def get_month_names():
+    return get_plugin_setting('month_names') or DEFAULT_MONTH_NAMES
+
+
 def month_folder_names(year, month):
     """
-    Noms des dossiers pour un mois donné, ex. (2026, 3) -> ("2026", "03 - Mars").
+    Noms des dossiers pour un mois donné, ex. (2026, 3) -> ("2026", "Mars").
     Les noms sont stockés en base : ils ne dépendent pas de la langue de l'utilisateur.
     """
-    names = get_plugin_setting('month_names') or DEFAULT_MONTH_NAMES
-    fmt = get_plugin_setting('month_folder_format') or '{month:02d} - {month_name}'
-    return str(year), fmt.format(year=year, month=month, month_name=names[month - 1])
+    fmt = get_plugin_setting('month_folder_format') or '{month_name}'
+    return str(year), fmt.format(year=year, month=month, month_name=get_month_names()[month - 1])
+
+
+def month_folder_candidates(year, month):
+    """
+    Noms acceptés pour retrouver un dossier de mois existant : le nom actuel, mais aussi l'ancien format
+    "12 - Décembre", pour ne pas créer de doublon à côté d'un dossier créé par une version précédente.
+    """
+    _, current = month_folder_names(year, month)
+    name = get_month_names()[month - 1]
+    legacy = LEGACY_MONTH_FOLDER_FORMAT.format(month=month, month_name=name)
+    return list(dict.fromkeys([current, name, legacy]))
+
+
+def month_index(folder_name):
+    """
+    Numéro du mois (1-12) représenté par un nom de dossier ("Mars", "mars" ou "03 - Mars"), sinon None.
+    Sert à trier les dossiers de mois dans l'ordre chronologique plutôt qu'alphabétique.
+    """
+    name = folder_name.strip()
+    match = _LEGACY_RE.match(name)
+    if match:
+        index = _month_name_index(match.group(2))
+        return index if index == int(match.group(1)) else None
+    return _month_name_index(name)
+
+
+def _month_name_index(name):
+    lowered = name.strip().casefold()
+    for names in (get_month_names(), DEFAULT_MONTH_NAMES):
+        for i, month_name in enumerate(names):
+            if month_name.casefold() == lowered:
+                return i + 1
+    return None
+
+
+def folder_sort_key(folder_name):
+    """
+    Ordre d'affichage : années (nombres) dans l'ordre croissant, puis mois dans l'ordre du calendrier,
+    puis les autres dossiers par ordre alphabétique.
+    """
+    name = folder_name.strip()
+    if name.isdigit():
+        return (0, int(name), '')
+    index = month_index(name)
+    if index is not None:
+        return (1, index, '')
+    return (2, 0, name.casefold())
 
 
 def get_assigned_object(object_type, object_id, user=None):
@@ -36,10 +93,10 @@ def get_assigned_object(object_type, object_id, user=None):
 
 def find_month_folder(object_type, object_id, year, month):
     """Retourne le dossier "<année> / <mois>" de l'objet s'il existe déjà, sinon None."""
-    year_name, month_name = month_folder_names(int(year), int(month))
+    year_name, _month_name = month_folder_names(int(year), int(month))
     return Folder.objects.filter(
         assigned_object_type=object_type, assigned_object_id=object_id,
-        name=month_name, parent__name=year_name, parent__parent__isnull=True,
+        name__in=month_folder_candidates(int(year), int(month)), parent__name=year_name, parent__parent__isnull=True,
     ).first()
 
 
@@ -53,8 +110,8 @@ def get_or_create_month_folder(object_type, object_id, year, month, user=None):
     year_name, month_name = month_folder_names(int(year), int(month))
     lookup = {'assigned_object_type': object_type, 'assigned_object_id': object_id}
 
-    def _get_or_create(parent, name):
-        folder = Folder.objects.filter(parent=parent, name=name, **lookup).first()
+    def _get_or_create(parent, name, candidates=None):
+        folder = Folder.objects.filter(parent=parent, name__in=candidates or [name], **lookup).first()
         if folder is not None:
             return folder
         if user is not None and not user.has_perm('netbox_folders.add_folder'):
@@ -67,4 +124,4 @@ def get_or_create_month_folder(object_type, object_id, year, month, user=None):
         return folder
 
     year_folder = _get_or_create(None, year_name)
-    return _get_or_create(year_folder, month_name)
+    return _get_or_create(year_folder, month_name, month_folder_candidates(int(year), int(month)))

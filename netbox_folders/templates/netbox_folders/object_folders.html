@@ -5,10 +5,8 @@
   <style>
     .netbox-folders-tree summary { cursor: pointer; list-style: none; }
     .netbox-folders-tree summary::-webkit-details-marker { display: none; }
-    .netbox-folders-tree .nbf-toggle { font-size: 1.1rem; }
-    .netbox-folders-tree details > summary .nbf-open { display: none; }
-    .netbox-folders-tree details[open] > summary .nbf-open { display: inline; }
-    .netbox-folders-tree details[open] > summary .nbf-closed { display: none; }
+    .netbox-folders-tree .nbf-toggle { font-size: 1.1rem; line-height: 1; display: inline-block; transition: transform .15s ease; }
+    .netbox-folders-tree details[open] > summary > .nbf-toggle { transform: rotate(90deg); }
   </style>
   <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">

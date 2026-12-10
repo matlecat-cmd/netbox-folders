@@ -219,3 +219,9 @@ msgstr "Fichier et rangement"
 
 msgid "Expand / collapse"
 msgstr "Déplier / replier"
+
+msgid "View"
+msgstr "Visualiser"
+
+msgid "This file type cannot be previewed."
+msgstr "Ce type de fichier ne peut pas être affiché dans le navigateur."

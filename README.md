@@ -14,12 +14,12 @@ documents (comptes rendus d'intervention, rapports, photos) dans une arborescenc
 ```
 CRAC-01
 ├── 2025
-│   ├── 11 - Novembre
+│   ├── Novembre
 │   │   └── CR_202511_1.pdf
-│   └── 12 - Décembre
+│   └── Décembre
 ├── 2026
-│   ├── 01 - Janvier
-│   └── 03 - Mars
+│   ├── Janvier
+│   └── Mars
 └── Contrats
 ```
 
@@ -32,6 +32,7 @@ modifiable). On peut aussi choisir un dossier à la main ou créer ses propres d
 
 | Plugin | NetBox          | Python |
 |--------|-----------------|--------|
+| 0.3.0  | 4.7.6 à 4.7.x   | 3.12+  |
 | 0.2.1  | 4.7.6 à 4.7.x   | 3.12+  |
 | 0.2.0  | 4.7.6 à 4.7.x   | 3.12+  |
 | 0.1.0  | 4.7.6 à 4.7.x   | 3.12+  |
@@ -44,9 +45,9 @@ Depuis le venv de NetBox (`/opt/netbox/venv` dans une installation standard) :
 
 ```bash
 source /opt/netbox/venv/bin/activate
-pip install "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.2.1"
+pip install "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.3.0"
 # pour que /opt/netbox/upgrade.sh le réinstalle à chaque mise à jour de NetBox :
-echo "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.2.1" >> /opt/netbox/local_requirements.txt
+echo "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.3.0" >> /opt/netbox/local_requirements.txt
 ```
 
 Dans `configuration.py` :
@@ -60,8 +61,9 @@ PLUGINS_CONFIG = {
         'models': ['dcim.device', 'dcim.rack', 'dcim.site', 'dcim.location', 'dcim.powerpanel', 'dcim.powerfeed'],
         # Taille max d'un fichier envoyé, en octets
         'max_file_size': 25 * 1024 * 1024,
-        # Rangement automatique : format du dossier de mois et noms des mois (stockés tels quels en base)
-        'month_folder_format': '{month:02d} - {month_name}',
+        # Rangement automatique : format du dossier de mois et noms des mois (stockés tels quels en base).
+        # Ex. '{month:02d} - {month_name}' pour obtenir "12 - Décembre".
+        'month_folder_format': '{month_name}',
         'month_names': ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
                         'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'],
     },
@@ -87,9 +89,9 @@ par défaut du plugin (25 Mo) est alignée dessus ; si vous l'augmentez, augment
 ### Utilisation
 
 1. Ouvrir un équipement (ou une baie...) → onglet **Dossiers** → **Ajouter un document**.
-2. Laisser **Dossier** vide : le document est rangé automatiquement dans `<année> / <mois>` (ex. `2026 / 12 - Décembre`),
+2. Laisser **Dossier** vide : le document est rangé automatiquement dans `<année> / <mois>` (ex. `2026 / Décembre`),
    créés si besoin. Le mois proposé est celui de l'envoi ; on peut en choisir un autre (ex. des comptes rendus de
-   janvier envoyés en décembre → `2026 / 01 - Janvier`).
+   janvier envoyés en décembre → `2026 / Janvier`).
 3. Ou choisir un dossier existant : le choix manuel est prioritaire. On peut aussi créer ses propres dossiers
    (**Nouveau dossier**, sous-dossiers), par exemple `Contrats`.
 
@@ -98,6 +100,9 @@ par défaut du plugin (25 Mo) est alignée dessus ; si vous l'augmentez, augment
 Un document déjà rangé ne bouge pas si on modifie ensuite sa date ou ses informations. Le rangement automatique
 réutilise un dossier qui porte déjà exactement le bon nom. Créer les dossiers année/mois demande la permission
 `add_folder` ; sans elle, on ne peut ranger que dans un mois qui existe déjà.
+
+Les dossiers de mois s'affichent dans l'ordre du calendrier. Chaque document a un bouton **visualiser** (PDF,
+images, texte : ouverture dans un nouvel onglet, sans téléchargement), **télécharger**, **modifier** et **supprimer**.
 
 Menu **Dossiers** : liste de tous les dossiers et documents, filtrables (objet, dossier, année, période, recherche).
 Les documents apparaissent dans la recherche globale de NetBox (nom, description, commentaires ; pas le contenu des PDF).
@@ -164,6 +169,7 @@ changed). You can also pick a folder manually or create your own folders.
 
 | Plugin | NetBox          | Python |
 |--------|-----------------|--------|
+| 0.3.0  | 4.7.6 to 4.7.x  | 3.12+  |
 | 0.2.1  | 4.7.6 to 4.7.x  | 3.12+  |
 | 0.2.0  | 4.7.6 to 4.7.x  | 3.12+  |
 | 0.1.0  | 4.7.6 to 4.7.x  | 3.12+  |
@@ -176,9 +182,9 @@ From the NetBox virtual environment (`/opt/netbox/venv` in a standard install):
 
 ```bash
 source /opt/netbox/venv/bin/activate
-pip install "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.2.1"
+pip install "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.3.0"
 # so that /opt/netbox/upgrade.sh reinstalls it on every NetBox upgrade:
-echo "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.2.1" >> /opt/netbox/local_requirements.txt
+echo "git+https://github.com/matlecat-cmd/netbox-folders.git@v0.3.0" >> /opt/netbox/local_requirements.txt
 ```
 
 In `configuration.py`:
@@ -194,7 +200,7 @@ PLUGINS_CONFIG = {
         'max_file_size': 25 * 1024 * 1024,
         # Automatic filing: month folder format and month names (stored as-is in the database).
         # Defaults are in French; for English folder names:
-        'month_folder_format': '{month:02d} - {month_name}',
+        'month_folder_format': '{month_name}',
         'month_names': ['January', 'February', 'March', 'April', 'May', 'June',
                         'July', 'August', 'September', 'October', 'November', 'December'],
     },
@@ -229,6 +235,9 @@ it, raise the web server limit too.
 A document that has been filed does not move if its date or details are edited later. Automatic filing reuses a folder
 that already has exactly the right name. Creating year/month folders requires the `add_folder` permission; without it,
 documents can only be filed into a month folder that already exists.
+
+Month folders are displayed in calendar order. Each document has **view** (PDF, images, text: opens in a new tab
+without downloading), **download**, **edit** and **delete** buttons.
 
 The **Folders** menu lists all folders and documents, with filters (object, folder, year, date range, search). Documents
 show up in NetBox global search (name, description, comments; not the PDF contents). The UI is available in English and
