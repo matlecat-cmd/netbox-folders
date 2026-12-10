@@ -44,7 +44,8 @@ class FolderForm(NetBoxModelForm):
     comments = CommentField()
 
     fieldsets = (
-        FieldSet('assigned_object_type', 'assigned_object_id', 'parent', 'name', 'description', 'tags'),
+        # Les champs cachés (objet porteur) ne sont pas listés ici : NetBox les rend à part, sans libellé
+        FieldSet('parent', 'name', 'description', 'tags'),
     )
 
     class Meta:
@@ -105,9 +106,9 @@ class DocumentForm(NetBoxModelForm):
     comments = CommentField()
 
     fieldsets = (
-        FieldSet('assigned_object_type', 'assigned_object_id', 'file', 'name', 'description', 'tags'),
-        FieldSet('folder', 'filing_year', 'filing_month', name=_('Filing')),
-        FieldSet('date', name=_('Optional')),
+        # Seul le fichier est obligatoire ; les champs cachés (objet porteur) sont rendus à part par NetBox
+        FieldSet('file', 'folder', 'filing_year', 'filing_month', name=_('File and filing')),
+        FieldSet('name', 'description', 'date', 'tags', name=_('Optional')),
     )
 
     class Meta:

@@ -213,3 +213,9 @@ msgstr "Mois invalide : {month}."
 
 msgid "Folder \"{name}\" does not exist and you are not allowed to create folders."
 msgstr "Le dossier « {name} » n'existe pas et vous n'avez pas le droit de créer des dossiers."
+
+msgid "File and filing"
+msgstr "Fichier et rangement"
+
+msgid "Expand / collapse"
+msgstr "Déplier / replier"

@@ -1,7 +1,9 @@
 {% load i18n %}
 <li class="mb-1">
   <details{% if depth == 0 %} open{% endif %}>
-    <summary class="d-flex align-items-center gap-2 py-1">
+    <summary class="d-flex align-items-center gap-2 py-1" title="{% trans "Expand / collapse" %}">
+      <i class="mdi mdi-plus-box-outline nbf-toggle nbf-closed"></i>
+      <i class="mdi mdi-minus-box-outline nbf-toggle nbf-open"></i>
       <i class="mdi mdi-folder-outline text-warning"></i>
       <a href="{{ folder.get_absolute_url }}" class="fw-bold">{{ folder.name }}</a>
       <span class="badge text-bg-secondary" title="{% trans "Documents (including subfolders)" %}">{{ folder.total_documents }}</span>
@@ -59,6 +61,16 @@
                   <a href="{% url 'plugins:netbox_folders:document_download' pk=document.pk %}" class="btn btn-sm btn-primary" title="{% trans "Download" %}">
                     <i class="mdi mdi-download"></i>
                   </a>
+                  {% if perms.netbox_folders.change_document %}
+                    <a href="{% url 'plugins:netbox_folders:document_edit' pk=document.pk %}?return_url={{ request.path|urlencode }}" class="btn btn-sm btn-outline-warning" title="{% trans "Edit" %}">
+                      <i class="mdi mdi-pencil"></i>
+                    </a>
+                  {% endif %}
+                  {% if perms.netbox_folders.delete_document %}
+                    <a href="{% url 'plugins:netbox_folders:document_delete' pk=document.pk %}?return_url={{ request.path|urlencode }}" class="btn btn-sm btn-outline-danger" title="{% trans "Delete" %}">
+                      <i class="mdi mdi-trash-can-outline"></i>
+                    </a>
+                  {% endif %}
                 </td>
               </tr>
             {% endfor %}
