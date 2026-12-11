@@ -9,7 +9,7 @@ menu = PluginMenu(
         (_('Folders'), (
             PluginMenuItem(
                 link='plugins:netbox_folders:documenttype_list',
-                link_text=_('Folders'),
+                link_text=_('Folder templates'),
                 permissions=['netbox_folders.view_documenttype'],
                 buttons=(
                     PluginMenuButton(

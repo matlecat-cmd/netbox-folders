@@ -1,6 +1,6 @@
 from netbox.plugins import PluginConfig
 
-__version__ = '0.4.0.dev3'
+__version__ = '0.4.0.dev4'
 
 
 class NetBoxFoldersConfig(PluginConfig):

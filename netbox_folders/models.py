@@ -48,8 +48,8 @@ class DocumentType(NetBoxModel):
 
     class Meta:
         ordering = ('name',)
-        verbose_name = _('common folder')
-        verbose_name_plural = _('common folders')
+        verbose_name = _('folder template')
+        verbose_name_plural = _('folder templates')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -247,7 +247,7 @@ class Document(NetBoxModel):
         related_name='documents',
         blank=True,
         null=True,
-        verbose_name=_('common folder'),
+        verbose_name=_('folder template'),
     )
     name = models.CharField(
         verbose_name=_('name'),

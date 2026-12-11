@@ -108,7 +108,7 @@ class DocumentForm(NetBoxModelForm):
         label=_('File into'),
         queryset=DocumentType.objects.all(),
         required=False,
-        help_text=_('Common folder (CR, Quotes...). The document goes into "Folder / Year / Month".'),
+        help_text=_('Folder template (CR, Quotes...). The document goes into "Folder / Year / Month".'),
     )
     folder = DynamicModelChoiceField(
         label=_('Or a specific folder'),
@@ -137,8 +137,8 @@ class DocumentForm(NetBoxModelForm):
 
     fieldsets = (
         # Seul le fichier est obligatoire ; les champs cachés (objet porteur) sont rendus à part par NetBox
-        FieldSet('file', 'document_type', 'filing_year', 'filing_month', 'folder', name=_('File and filing')),
-        FieldSet('name', 'description', 'date', 'tags', name=_('Optional')),
+        FieldSet('file', 'document_type', 'filing_year', 'filing_month', name=_('File and filing')),
+        FieldSet('folder', 'name', 'description', 'date', 'tags', name=_('Optional')),
     )
 
     class Meta:
@@ -198,7 +198,7 @@ class DocumentForm(NetBoxModelForm):
 class DocumentBulkEditForm(NetBoxModelBulkEditForm):
     model = Document
     document_type = DynamicModelChoiceField(
-        label=_('Common folder'),
+        label=_('Folder template'),
         queryset=DocumentType.objects.all(),
         required=False,
     )
@@ -253,7 +253,7 @@ class DocumentFilterForm(NetBoxModelFilterSetForm):
     document_type_id = DynamicModelMultipleChoiceField(
         queryset=DocumentType.objects.all(),
         required=False,
-        label=_('Common folder'),
+        label=_('Folder template'),
     )
     folder_id = DynamicModelMultipleChoiceField(
         queryset=Folder.objects.all(),

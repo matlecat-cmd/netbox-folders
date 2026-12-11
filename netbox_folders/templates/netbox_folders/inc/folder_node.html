@@ -3,7 +3,7 @@
   <details{% if depth == 0 %} open{% endif %}>
     <summary class="d-flex align-items-center gap-2 py-1 nbf-row" title="{% trans "Expand / collapse" %}">
       <i class="mdi mdi-chevron-right nbf-toggle text-secondary"></i>
-      <i class="mdi {% if folder.common_folder %}mdi-folder-star-outline{% else %}mdi-folder-outline{% endif %} text-warning"{% if folder.common_folder %} title="{% trans "Common folder (all objects)" %}"{% endif %}></i>
+      <i class="mdi {% if folder.common_folder %}mdi-folder-star-outline{% else %}mdi-folder-outline{% endif %} text-warning"{% if folder.common_folder %} title="{% trans "Folder template (all objects)" %}"{% endif %}></i>
       {% if folder.is_virtual %}
         <span class="fw-bold">{{ folder.name }}</span>
       {% else %}

@@ -244,7 +244,7 @@ class ObjectFoldersView(ConditionalLoginRequiredMixin, View):
     Affiche l'arborescence des dossiers et documents d'un objet (équipement, baie...).
     """
     tab = ViewTab(
-        label=_('Folders'),
+        label=_('Documents'),
         badge=_document_count,
         permission='netbox_folders.view_folder',
         weight=9100,

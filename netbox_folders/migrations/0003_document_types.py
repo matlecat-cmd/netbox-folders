@@ -46,8 +46,8 @@ class Migration(migrations.Migration):
                 ),
             ],
             options={
-                "verbose_name": "common folder",
-                "verbose_name_plural": "common folders",
+                "verbose_name": "folder template",
+                "verbose_name_plural": "folder templates",
                 "ordering": ("name",),
             },
             bases=(netbox.models.deletion.DeleteMixin, models.Model),

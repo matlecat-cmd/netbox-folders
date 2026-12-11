@@ -1,15 +1,16 @@
 # Changelog
 
 ## 0.4.0 (en cours, branche `test`)
-- Dossiers communs (CR, Devis, Contrats…) : créés une fois dans le menu **Dossiers › Dossiers** (bouton Ajouter),
+- Modèles de dossiers (CR, Devis, Contrats…) : créés une fois dans le menu **Dossiers › Modèles de dossiers** (bouton Ajouter),
   utilisables sur tous les équipements. Migration `0003` (modèle technique `DocumentType`, API
   `/api/plugins/folders/document-types/`).
-- Formulaire d'envoi : **Ranger dans** un dossier commun → rangement automatique « Dossier / Année / Mois ». Les
-  dossiers communs s'affichent sur chaque équipement dès leur création (vides, rien n'est créé en base avant le premier
+- Formulaire d'envoi : **Ranger dans** un modèle de dossier → rangement automatique « Dossier / Année / Mois ». Les
+  modèles de dossiers s'affichent sur chaque équipement dès leur création (vides, rien n'est créé en base avant le premier
   document) ; leur menu ⋯ › Ajouter un document range directement dedans.
-- Renommer un dossier commun le renomme sur tous les équipements. Un dossier commun qui contient des documents ne peut
+- Renommer un modèle de dossier le renomme sur tous les équipements. Un modèle de dossier qui contient des documents ne peut
   pas être supprimé.
-- Le menu ne liste plus les dossiers par équipement (ils restent dans l'onglet Dossiers de chaque objet).
+- Le menu ne liste plus les dossiers par équipement (ils restent dans l'onglet de chaque objet).
+- L'onglet « Dossiers » des équipements devient « Documents ». Le choix manuel d'un dossier passe dans « Facultatif ».
 
 ## 0.3.1
 - Dossiers de mois nommés sans numéro (« Décembre » au lieu de « 12 - Décembre ») et affichés dans l'ordre du calendrier.

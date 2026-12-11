@@ -82,7 +82,7 @@ class DocumentTable(NetBoxTable):
         linkify=True,
     )
     document_type = tables.Column(
-        verbose_name=_('Common folder'),
+        verbose_name=_('Folder template'),
         linkify=True,
     )
     folder = tables.Column(

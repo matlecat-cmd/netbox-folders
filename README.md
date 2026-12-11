@@ -8,7 +8,7 @@
 
 ## Français
 
-Plugin NetBox qui ajoute un onglet **Dossiers** sur les objets NetBox (équipements, baies, sites...) pour ranger des
+Plugin NetBox qui ajoute un onglet **Documents** sur les objets NetBox (équipements, baies, sites...) pour ranger des
 documents (comptes rendus d'intervention, rapports, photos) dans une arborescence, au lieu de tout empiler sur l'objet :
 
 ```
@@ -90,14 +90,14 @@ par défaut du plugin (25 Mo) est alignée dessus ; si vous l'augmentez, augment
 
 ### Utilisation
 
-0. Une fois : menu **Dossiers › Dossiers** → **Ajouter**, créer les dossiers communs à tous les équipements
+0. Une fois : menu **Dossiers › Modèles de dossiers** → **Ajouter**, créer les modèles de dossiers, communs à tous les équipements
    (ex. `CR`, `Devis`, `Contrats`).
-1. Ouvrir un équipement (ou une baie...) → onglet **Dossiers** → **Ajouter un document**.
+1. Ouvrir un équipement (ou une baie...) → onglet **Documents** → **Ajouter un document**.
 2. Choisir **Ranger dans** (`CR`, `Devis`...) : le document est rangé automatiquement dans
-   `<dossier> / <année> / <mois>` (ex. `CR / 2026 / Décembre`), créés si besoin. Les dossiers communs s'affichent sur
+   `<dossier> / <année> / <mois>` (ex. `CR / 2026 / Décembre`), créés si besoin. Les modèles de dossiers s'affichent sur
    chaque équipement dès leur création (vides au départ) ; leur menu **⋯ › Ajouter un document** range directement
    dedans.
-   Sans dossier commun : `<année> / <mois>`. Le mois proposé est celui de l'envoi ; on peut en choisir un autre (ex. des comptes rendus de
+   Sans modèle de dossier : `<année> / <mois>`. Le mois proposé est celui de l'envoi ; on peut en choisir un autre (ex. des comptes rendus de
    janvier envoyés en décembre → `2026 / Janvier`).
 3. Ou choisir un dossier existant : le choix manuel est prioritaire. On peut aussi créer ses propres dossiers
    (**Nouveau dossier**, sous-dossiers), par exemple `Contrats`.
@@ -113,10 +113,10 @@ onglet sans le télécharger (PDF, images, texte ; les autres formats ouvrent la
 icônes : **télécharger**, **détails**, **modifier** et **supprimer** (en bout de ligne). Chaque dossier a aussi son menu **⋯** (ajouter un
 document, ajouter un sous-dossier, modifier, supprimer).
 
-Renommer un dossier commun renomme aussi ses dossiers sur les équipements ; un dossier commun qui contient des
+Renommer un modèle de dossier renomme aussi ses dossiers sur les équipements ; un modèle de dossier qui contient des
 documents ne peut pas être supprimé.
 
-Menu **Dossiers** : liste de tous les dossiers et documents, filtrables (dossier commun, objet, dossier, année, période, recherche).
+Menu **Dossiers** : les modèles de dossiers et la liste de tous les documents, filtrables (modèle de dossier, objet, dossier, année, période, recherche).
 Les documents apparaissent dans la recherche globale de NetBox (nom, description, commentaires ; pas le contenu des PDF).
 
 ### API REST
@@ -129,7 +129,7 @@ Avec un jeton v2 de NetBox 4.7, `$TOKEN` vaut `nbt_<clé>.<jeton>` (en-tête `Be
 avec `Authorization: Token <jeton>`.
 
 ```bash
-# Envoyer un compte rendu rangé dans <dossier commun> / <année> / <mois> (document_type = ID du dossier commun)
+# Envoyer un compte rendu rangé dans <modèle de dossier> / <année> / <mois> (document_type = ID du modèle de dossier)
 curl -X POST -H "Authorization: Bearer $TOKEN" \
   -F document_type=1 -F assigned_object_type=dcim.device -F assigned_object_id=42 -F filing_year=2026 -F filing_month=1 \
   -F file=@CR.pdf https://netbox.example.com/api/plugins/folders/documents/
@@ -148,7 +148,7 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/jso
 ### Permissions
 
 Permissions NetBox classiques : `netbox_folders.{view,add,change,delete}_{documenttype,folder,document}`, contraintes incluses.
-Les dossiers communs correspondent à `documenttype` : pour en réserver la gestion à un responsable, ne donner
+Les modèles de dossiers correspondent à `documenttype` : pour en réserver la gestion à un responsable, ne donner
 `add/change/delete_documenttype` qu'à lui.
 Le téléchargement passe par `/plugins/folders/documents/<id>/download/`, qui vérifie la permission `view_document`.
 
@@ -172,7 +172,7 @@ devinable, mais ce n'est pas un contrôle d'accès). Le plugin n'affiche jamais 
 
 ## English
 
-NetBox plugin that adds a **Folders** tab to NetBox objects (devices, racks, sites...) to file documents (service
+NetBox plugin that adds a **Documents** tab to NetBox objects (devices, racks, sites...) to file documents (service
 reports, maintenance reports, photos) in a folder tree instead of piling them all on the object.
 
 A document uploaded without a folder is filed automatically under `<year> / <month>` (upload month by default, can be
@@ -242,12 +242,12 @@ it, raise the web server limit too.
 
 ### Usage
 
-0. Once: **Folders › Folders** menu → **Add**, create the folders shared by all devices (e.g. `CR`, `Quotes`,
+0. Once: **Folders › Folder templates** menu → **Add**, create the folders shared by all devices (e.g. `CR`, `Quotes`,
    `Contracts`).
-1. Open a device (or rack...) → **Folders** tab → **Add document**.
+1. Open a device (or rack...) → **Documents** tab → **Add document**.
 2. Pick **File into** (`CR`, `Quotes`...): the document is filed under `<folder> / <year> / <month>`, created if
-   needed. Common folders show on every device as soon as they are created (empty at first);
-   their **⋯ › Add document** menu files straight into them. Without a common folder: `<year> / <month>`. The suggested month is
+   needed. Folder templates show on every device as soon as they are created (empty at first);
+   their **⋯ › Add document** menu files straight into them. Without a folder template: `<year> / <month>`. The suggested month is
    the upload month; you can pick another one (e.g. January reports uploaded in December).
 3. Or pick an existing folder: a manual choice always wins. You can also create your own folders and subfolders.
 
@@ -261,9 +261,9 @@ Month folders are displayed in calendar order. Clicking a document name opens it
 (PDF, images, text; other formats open the document page). On the right, four icons: **download**, **details**,
 **edit** and **delete** (last). Each folder also has a **⋯** menu (add document, add subfolder, edit, delete).
 
-Renaming a common folder also renames it on every device; a common folder that holds documents cannot be deleted.
+Renaming a folder template also renames it on every device; a folder template that holds documents cannot be deleted.
 
-The **Folders** menu lists all folders and documents, with filters (common folder, object, folder, year, date range, search). Documents
+The **Folders** menu holds the folder templates and the list of all documents, with filters (folder template, object, folder, year, date range, search). Documents
 show up in NetBox global search (name, description, comments; not the PDF contents). The UI is available in English and
 French.
 
@@ -277,7 +277,7 @@ With a NetBox 4.7 v2 token, `$TOKEN` is `nbt_<key>.<token>` (`Bearer` header). A
 `Authorization: Token <token>`.
 
 ```bash
-# Upload a report filed under <common folder> / <year> / <month> (document_type = common folder ID)
+# Upload a report filed under <folder template> / <year> / <month> (document_type = folder template ID)
 curl -X POST -H "Authorization: Bearer $TOKEN" \
   -F document_type=1 -F assigned_object_type=dcim.device -F assigned_object_id=42 -F filing_year=2026 -F filing_month=1 \
   -F file=@report.pdf https://netbox.example.com/api/plugins/folders/documents/
@@ -296,7 +296,7 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/jso
 ### Permissions
 
 Standard NetBox permissions: `netbox_folders.{view,add,change,delete}_{documenttype,folder,document}`, constraints included.
-Common folders are the `documenttype` model: to keep them in one person's hands, grant
+Folder templates are the `documenttype` model: to keep them in one person's hands, grant
 `add/change/delete_documenttype` to that person only.
 Downloads go through `/plugins/folders/documents/<id>/download/`, which checks the `view_document` permission.
 
