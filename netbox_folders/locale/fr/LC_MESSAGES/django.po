@@ -291,3 +291,9 @@ msgstr "Aucun dossier. Créez des modèles de dossiers (CR, Devis…) dans le me
 
 msgid "Folder templates"
 msgstr "Modèles de dossiers"
+
+msgid "Defaults to the current month."
+msgstr "Par défaut : le mois en cours."
+
+msgid "Automatic filing is only available from the \"Documents\" tab of an object."
+msgstr "Le rangement automatique n'est disponible que depuis l'onglet « Documents » d'un objet."

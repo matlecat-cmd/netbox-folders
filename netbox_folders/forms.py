@@ -88,13 +88,14 @@ class DocumentTypeFilterForm(NetBoxModelFilterSetForm):
 
 class DocumentForm(NetBoxModelForm):
     """
-    Deux façons de ranger un document :
-    - choisir un dossier existant (choix manuel) ;
-    - laisser "Dossier" vide : le document est rangé dans "<type> / <année> / <mois>" de l'objet (ou
-      "<année> / <mois>" sans type), créé si besoin.
-      Le mois proposé est celui du jour de l'envoi, modifiable (ex. des CR de janvier envoyés en décembre).
+    Un seul champ de rangement, "Ranger dans", selon le contexte :
+    - envoi depuis l'onglet d'un objet : un modèle de dossier (CR, Devis...) ; le document est rangé dans
+      "<modèle> / <année> / <mois>" de l'objet (ou "<année> / <mois>" sans modèle), créé si besoin. Le mois proposé
+      est celui de l'envoi, modifiable (ex. des CR de janvier envoyés en décembre) ;
+    - envoi depuis le menu "⋯" d'un dossier qui n'est pas un modèle, modification d'un document, ou envoi hors d'un
+      objet : un dossier existant, où le document est rangé directement.
     """
-    # Objet porteur, transmis par l'onglet "Dossiers" (nécessaire pour le rangement automatique)
+    # Objet porteur, transmis par l'onglet de l'objet (nécessaire pour le rangement automatique)
     assigned_object_type = forms.ModelChoiceField(
         queryset=ContentType.objects.all(),
         required=False,
@@ -111,14 +112,12 @@ class DocumentForm(NetBoxModelForm):
         help_text=_('Folder template (CR, Quotes...). The document goes into "Folder / Year / Month".'),
     )
     folder = DynamicModelChoiceField(
-        label=_('Or a specific folder'),
+        label=_('File into'),
         queryset=Folder.objects.all(),
-        required=False,
         query_params={
             'assigned_object_type_id': '$assigned_object_type',
             'assigned_object_id': '$assigned_object_id',
         },
-        help_text=_('Manual choice: the document goes directly into this folder (year and month are ignored).'),
     )
     filing_year = forms.IntegerField(
         label=_('File under year'),
@@ -131,14 +130,14 @@ class DocumentForm(NetBoxModelForm):
         choices=sorted(MONTHS.items()),
         coerce=int,
         required=False,
-        help_text=_('Defaults to the current month. Ignored when a folder is selected.'),
+        help_text=_('Defaults to the current month.'),
     )
     comments = CommentField()
 
     fieldsets = (
         # Seul le fichier est obligatoire ; les champs cachés (objet porteur) sont rendus à part par NetBox
         FieldSet('file', 'document_type', 'filing_year', 'filing_month', name=_('File and filing')),
-        FieldSet('folder', 'name', 'description', 'date', 'tags', name=_('Optional')),
+        FieldSet('name', 'description', 'date', 'tags', name=_('Optional')),
     )
 
     class Meta:
@@ -150,25 +149,44 @@ class DocumentForm(NetBoxModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        today = timezone.localdate()
-        self.fields['filing_year'].initial = today.year
-        self.fields['filing_month'].initial = today.month
         # Document existant : l'objet porteur est celui de son dossier actuel
         if self.instance.pk and self.instance.folder_id:
             self.initial.setdefault('assigned_object_type', self.instance.folder.assigned_object_type_id)
             self.initial.setdefault('assigned_object_id', self.instance.folder.assigned_object_id)
+
+        # Rangement direct dans un dossier, ou automatique sous un modèle de dossier ? Un seul des deux est affiché.
+        if self.is_bound:
+            self.direct_filing = 'folder' in self.data
+        else:
+            self.direct_filing = bool(
+                self.instance.pk or self.initial.get('folder')
+                or not (self.initial.get('assigned_object_type') and self.initial.get('assigned_object_id'))
+            )
+        if self.direct_filing:
+            for name in ('document_type', 'filing_year', 'filing_month'):
+                del self.fields[name]
+            self.fieldsets = (
+                FieldSet('file', 'folder', name=_('File and filing')),
+                self.fieldsets[1],
+            )
+        else:
+            del self.fields['folder']
+            today = timezone.localdate()
+            self.fields['filing_year'].initial = today.year
+            self.fields['filing_month'].initial = today.month
         self._auto_filing = None
 
     def clean(self):
         super().clean()
-        if self.cleaned_data.get('folder'):
+        if self.direct_filing:
+            # Changement de dossier : le modèle de dossier est recalculé à l'enregistrement
+            if self.instance.pk and 'folder' in self.changed_data:
+                self.instance.document_type = None
             return self.cleaned_data
         object_type = self.cleaned_data.get('assigned_object_type')
         object_id = self.cleaned_data.get('assigned_object_id')
         if not (object_type and object_id):
-            raise forms.ValidationError({
-                'folder': _('Select a folder (automatic filing is only available from the "Folders" tab of an object).')
-            })
+            raise forms.ValidationError(_('Automatic filing is only available from the "Documents" tab of an object.'))
         year = self.cleaned_data.get('filing_year')
         month = self.cleaned_data.get('filing_month')
         if not (year and month):
@@ -176,12 +194,12 @@ class DocumentForm(NetBoxModelForm):
         request = current_request.get()
         user = getattr(request, 'user', None)
         if get_assigned_object(object_type, object_id, user) is None:
-            raise forms.ValidationError({'folder': _('The object of this document does not exist.')})
+            raise forms.ValidationError(_('The object of this document does not exist.'))
         document_type = self.cleaned_data.get('document_type')
         if user is not None and find_month_folder(object_type, object_id, year, month, document_type) is None \
                 and not user.has_perm('netbox_folders.add_folder'):
             raise forms.ValidationError({
-                'folder': _('This month has no folder yet and you are not allowed to create folders.')
+                'document_type': _('This month has no folder yet and you are not allowed to create folders.')
             })
         self._auto_filing = (object_type, object_id, year, month, user, document_type)
         return self.cleaned_data

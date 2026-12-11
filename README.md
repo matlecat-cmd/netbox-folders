@@ -98,7 +98,7 @@ par défaut du plugin (25 Mo) est alignée dessus ; si vous l'augmentez, augment
    équipement qu'à son premier document ; ensuite, son menu **⋯ › Ajouter un document** range directement dedans.
    Sans modèle de dossier : `<année> / <mois>`. Le mois proposé est celui de l'envoi ; on peut en choisir un autre (ex. des comptes rendus de
    janvier envoyés en décembre → `2026 / Janvier`).
-3. Ou choisir un dossier existant : le choix manuel est prioritaire. On peut aussi créer ses propres dossiers
+3. Pour ranger dans un dossier précis (hors modèle), passer par le menu « ⋯ › Ajouter un document » de ce dossier : le formulaire n'affiche alors qu'un seul champ « Ranger dans », prérempli. Pour classer finement, utiliser les étiquettes (tags) NetBox. On peut aussi créer ses propres dossiers
    (**Nouveau dossier**, sous-dossiers), par exemple `Contrats`.
 
 ![Formulaire d'envoi](docs/images/formulaire-document.png)
@@ -248,7 +248,7 @@ it, raise the web server limit too.
    needed. A folder template shows up on a device with its first document; after that,
    its **⋯ › Add document** menu files straight into it. Without a folder template: `<year> / <month>`. The suggested month is
    the upload month; you can pick another one (e.g. January reports uploaded in December).
-3. Or pick an existing folder: a manual choice always wins. You can also create your own folders and subfolders.
+3. To file into a specific (non-template) folder, use that folder's "⋯ › Add document" menu: the form then shows a single, prefilled "File into" field. Use NetBox tags for finer classification. You can also create your own folders and subfolders.
 
 ![Upload form](docs/images/document-form.png)
 
