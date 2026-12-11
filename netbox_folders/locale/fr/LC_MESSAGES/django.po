@@ -231,3 +231,30 @@ msgstr "Actions"
 
 msgid "Details"
 msgstr "Détails"
+
+msgid "Document type"
+msgstr "Type de document"
+
+msgid "Document types"
+msgstr "Types de document"
+
+msgid "document type"
+msgstr "type de document"
+
+msgid "document types"
+msgstr "types de document"
+
+msgid "Document type (ID)"
+msgstr "Type de document (ID)"
+
+msgid "Document type (slug)"
+msgstr "Type de document (slug)"
+
+msgid "Also used as the name of the top-level folder for automatic filing."
+msgstr "Sert aussi de nom au dossier de premier niveau lors du rangement automatique."
+
+msgid "Automatic filing goes into \"Type / Year / Month\"."
+msgstr "Le rangement automatique se fait dans « Type / Année / Mois »."
+
+msgid "Leave empty to file the document automatically (type, year and month)."
+msgstr "Laisser vide pour ranger le document automatiquement (type, année et mois)."

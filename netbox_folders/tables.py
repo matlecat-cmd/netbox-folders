@@ -5,12 +5,33 @@ from django.utils.translation import gettext_lazy as _
 
 from netbox.tables import NetBoxTable, columns
 
-from .models import Document, Folder
+from .models import Document, DocumentType, Folder
 
 __all__ = (
+    'DocumentTypeTable',
     'DocumentTable',
     'FolderTable',
 )
+
+
+class DocumentTypeTable(NetBoxTable):
+    name = tables.Column(
+        verbose_name=_('Name'),
+        linkify=True,
+    )
+    document_count = columns.LinkedCountColumn(
+        viewname='plugins:netbox_folders:document_list',
+        url_params={'document_type_id': 'pk'},
+        verbose_name=_('Documents'),
+    )
+    tags = columns.TagColumn(
+        url_name='plugins:netbox_folders:documenttype_list',
+    )
+
+    class Meta(NetBoxTable.Meta):
+        model = DocumentType
+        fields = ('pk', 'id', 'name', 'slug', 'document_count', 'description', 'tags', 'created', 'last_updated')
+        default_columns = ('name', 'document_count', 'description')
 
 
 class FolderTable(NetBoxTable):
@@ -60,6 +81,10 @@ class DocumentTable(NetBoxTable):
         verbose_name=_('Name'),
         linkify=True,
     )
+    document_type = tables.Column(
+        verbose_name=_('Type'),
+        linkify=True,
+    )
     folder = tables.Column(
         verbose_name=_('Folder'),
         linkify=True,
@@ -88,10 +113,13 @@ class DocumentTable(NetBoxTable):
     class Meta(NetBoxTable.Meta):
         model = Document
         fields = (
-            'pk', 'id', 'name', 'folder', 'assigned_object', 'date', 'filename', 'size', 'description', 'tags',
+            'pk', 'id', 'name', 'document_type', 'folder', 'assigned_object', 'date', 'filename', 'size', 'description',
+            'tags',
             'created', 'last_updated',
         )
-        default_columns = ('name', 'assigned_object', 'folder', 'date', 'filename', 'size', 'description')
+        default_columns = (
+            'name', 'document_type', 'assigned_object', 'folder', 'date', 'filename', 'size', 'description',
+        )
 
     def render_size(self, value):
         return filesizeformat(value)

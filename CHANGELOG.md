@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (en cours, branche `test`)
+- Types de document (CR, Devis, Contrats…) : liste éditable dans NetBox (menu Dossiers › Types de document, API
+  `/api/plugins/folders/document-types/`). Migration `0003`.
+- Rangement automatique sous « Type / Année / Mois » quand un type est choisi à l'envoi (sans type : « Année / Mois »
+  comme avant). Un document déposé à la main dans un dossier prend le type de son dossier de premier niveau.
+- Renommer un type renomme aussi ses dossiers de premier niveau. Un type utilisé ne peut pas être supprimé.
+- Filtre et colonne « Type » dans la liste des documents.
+
 ## 0.3.1
 - Dossiers de mois nommés sans numéro (« Décembre » au lieu de « 12 - Décembre ») et affichés dans l'ordre du calendrier.
   La migration `0002` renomme les dossiers existants à l'ancien format (réversible) ; un dossier à l'ancien format est

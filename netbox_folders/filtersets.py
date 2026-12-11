@@ -7,12 +7,26 @@ from netbox.filtersets import NetBoxModelFilterSet
 from utilities.filters import MultiValueContentTypeFilter
 from utilities.filtersets import register_filterset
 
-from .models import Document, Folder
+from .models import Document, DocumentType, Folder
 
 __all__ = (
+    'DocumentTypeFilterSet',
     'DocumentFilterSet',
     'FolderFilterSet',
 )
+
+
+@register_filterset
+class DocumentTypeFilterSet(NetBoxModelFilterSet):
+
+    class Meta:
+        model = DocumentType
+        fields = ('id', 'name', 'slug', 'description')
+
+    def search(self, queryset, name, value):
+        if not value.strip():
+            return queryset
+        return queryset.filter(Q(name__icontains=value) | Q(description__icontains=value))
 
 
 @register_filterset
@@ -49,6 +63,18 @@ class FolderFilterSet(NetBoxModelFilterSet):
 
 @register_filterset
 class DocumentFilterSet(NetBoxModelFilterSet):
+    document_type_id = django_filters.ModelMultipleChoiceFilter(
+        queryset=DocumentType.objects.all(),
+        distinct=False,
+        label=_('Document type (ID)'),
+    )
+    document_type = django_filters.ModelMultipleChoiceFilter(
+        field_name='document_type__slug',
+        queryset=DocumentType.objects.all(),
+        to_field_name='slug',
+        distinct=False,
+        label=_('Document type (slug)'),
+    )
     folder_id = django_filters.ModelMultipleChoiceFilter(
         queryset=Folder.objects.all(),
         distinct=False,

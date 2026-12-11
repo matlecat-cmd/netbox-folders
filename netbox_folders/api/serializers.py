@@ -10,12 +10,25 @@ from netbox.api.gfk_fields import GFKSerializerField
 from netbox.api.serializers import NetBoxModelSerializer
 
 from ..filing import find_month_folder, get_assigned_object, get_or_create_month_folder
-from ..models import Document, Folder
+from ..models import Document, DocumentType, Folder
 
 __all__ = (
+    'DocumentTypeSerializer',
     'DocumentSerializer',
     'FolderSerializer',
 )
+
+
+class DocumentTypeSerializer(NetBoxModelSerializer):
+    document_count = serializers.IntegerField(read_only=True, required=False)
+
+    class Meta:
+        model = DocumentType
+        fields = (
+            'id', 'url', 'display_url', 'display', 'name', 'slug', 'description', 'comments', 'document_count',
+            'tags', 'custom_fields', 'created', 'last_updated',
+        )
+        brief_fields = ('id', 'url', 'display', 'name', 'slug', 'description')
 
 
 class FolderSerializer(NetBoxModelSerializer):
@@ -53,9 +66,10 @@ FolderSerializer._declared_fields['parent'] = FolderSerializer(nested=True, requ
 class DocumentSerializer(NetBoxModelSerializer):
     """
     "folder" est facultatif : sans dossier, fournir assigned_object_type + assigned_object_id et le document est
-    rangé dans "<année> / <mois>" (mois courant par défaut, ou filing_year / filing_month).
+    rangé dans "[<document_type> /] <année> / <mois>" (mois courant par défaut, ou filing_year / filing_month).
     """
     folder = FolderSerializer(nested=True, required=False)
+    document_type = DocumentTypeSerializer(nested=True, required=False, allow_null=True)
     assigned_object_type = ContentTypeField(queryset=ObjectType.objects.all(), required=False, write_only=True)
     assigned_object_id = serializers.IntegerField(required=False, write_only=True)
     filing_year = serializers.IntegerField(required=False, write_only=True, min_value=1900, max_value=2999)
@@ -67,25 +81,29 @@ class DocumentSerializer(NetBoxModelSerializer):
     class Meta:
         model = Document
         fields = (
-            'id', 'url', 'display_url', 'display', 'folder', 'assigned_object_type', 'assigned_object_id',
+            'id', 'url', 'display_url', 'display', 'folder', 'document_type', 'assigned_object_type',
+            'assigned_object_id',
             'filing_year', 'filing_month', 'name', 'file', 'size', 'download_url', 'date',
             'description', 'comments', 'tags', 'custom_fields', 'created', 'last_updated',
         )
-        brief_fields = ('id', 'url', 'display', 'name', 'date', 'description')
+        brief_fields = ('id', 'url', 'display', 'name', 'document_type', 'date', 'description')
 
     def get_fields(self):
         fields = super().get_fields()
-        # En multipart (envoi de fichier), accepter un simple ID pour "folder" : curl -F folder=12 -F file=@cr.pdf
-        folder_field = fields['folder']
-        default_get_value = folder_field.get_value
-
-        def get_value(dictionary):
-            if html.is_html_input(dictionary) and 'folder' in dictionary:
-                return dictionary.get('folder')
-            return default_get_value(dictionary)
-
-        folder_field.get_value = get_value
+        # En multipart (envoi de fichier), accepter un simple ID pour "folder" et "document_type" :
+        # curl -F folder=12 -F file=@cr.pdf
+        for field_name in ('folder', 'document_type'):
+            field = fields[field_name]
+            field.get_value = self._multipart_get_value(field_name, field.get_value)
         return fields
+
+    @staticmethod
+    def _multipart_get_value(field_name, default_get_value):
+        def get_value(dictionary):
+            if html.is_html_input(dictionary) and field_name in dictionary:
+                return dictionary.get(field_name)
+            return default_get_value(dictionary)
+        return get_value
 
     def validate(self, data):
         object_type = data.pop('assigned_object_type', None)
@@ -104,12 +122,15 @@ class DocumentSerializer(NetBoxModelSerializer):
                 raise serializers.ValidationError({
                     'assigned_object_id': f'Invalid assigned_object: {object_type} ID {object_id}'
                 })
-            if user is not None and find_month_folder(object_type, object_id, year, month) is None \
+            document_type = data.get('document_type')
+            if user is not None and find_month_folder(object_type, object_id, year, month, document_type) is None \
                     and not user.has_perm('netbox_folders.add_folder'):
                 raise serializers.ValidationError({
                     'folder': 'This month has no folder yet and you are not allowed to create folders.'
                 })
-            data['folder'] = get_or_create_month_folder(object_type, object_id, year, month, user)
+            data['folder'] = get_or_create_month_folder(
+                object_type, object_id, year, month, user, document_type=document_type,
+            )
         return super().validate(data)
 
     def get_download_url(self, obj) -> str:

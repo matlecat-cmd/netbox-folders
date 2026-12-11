@@ -14,8 +14,68 @@ from .utils import get_plugin_setting, get_supported_labels
 
 __all__ = (
     'Document',
+    'DocumentType',
     'Folder',
 )
+
+
+class DocumentType(NetBoxModel):
+    """
+    Type de document (CR, Devis, Contrats...). Liste éditable dans NetBox. Le rangement automatique classe un
+    document sous "<type> / <année> / <mois>" de son objet.
+    """
+    name = models.CharField(
+        verbose_name=_('name'),
+        max_length=100,
+        unique=True,
+        help_text=_('Also used as the name of the top-level folder for automatic filing.'),
+    )
+    slug = models.SlugField(
+        verbose_name=_('slug'),
+        max_length=100,
+        unique=True,
+    )
+    description = models.CharField(
+        verbose_name=_('description'),
+        max_length=200,
+        blank=True,
+    )
+    comments = models.TextField(
+        verbose_name=_('comments'),
+        blank=True,
+    )
+
+    class Meta:
+        ordering = ('name',)
+        verbose_name = _('document type')
+        verbose_name_plural = _('document types')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._orig_name = self.__dict__.get('name')
+
+    def __str__(self):
+        return self.name
+
+    def get_absolute_url(self):
+        return reverse('plugins:netbox_folders:documenttype', args=[self.pk])
+
+    def save(self, *args, **kwargs):
+        old_name = self._orig_name if self.pk else None
+        super().save(*args, **kwargs)
+        # Type renommé : renommer aussi ses dossiers de premier niveau, pour que le rangement automatique continue
+        # d'utiliser les mêmes dossiers (sauf si un dossier portant déjà le nouveau nom existe sur l'objet).
+        if old_name and old_name != self.name:
+            for folder in Folder.objects.filter(parent__isnull=True, name=old_name):
+                taken = Folder.objects.filter(
+                    parent__isnull=True, name=self.name,
+                    assigned_object_type=folder.assigned_object_type_id, assigned_object_id=folder.assigned_object_id,
+                ).exists()
+                if not taken:
+                    folder.snapshot()
+                    folder.name = self.name
+                    folder.save()
+        self._orig_name = self.name
 
 
 class Folder(NetBoxModel):
@@ -180,6 +240,14 @@ class Document(NetBoxModel):
         related_name='documents',
         verbose_name=_('folder'),
     )
+    document_type = models.ForeignKey(
+        to=DocumentType,
+        on_delete=models.PROTECT,
+        related_name='documents',
+        blank=True,
+        null=True,
+        verbose_name=_('document type'),
+    )
     name = models.CharField(
         verbose_name=_('name'),
         max_length=200,
@@ -213,7 +281,7 @@ class Document(NetBoxModel):
         blank=True,
     )
 
-    clone_fields = ('folder', 'date')
+    clone_fields = ('folder', 'document_type', 'date')
 
     class Meta:
         ordering = ('folder', '-date', 'name', 'pk')
@@ -259,6 +327,11 @@ class Document(NetBoxModel):
                 })
 
     def save(self, *args, **kwargs):
+        # Document déposé à la main dans un dossier : son type est déduit du dossier de premier niveau
+        # (ex. "CR / 2026 / Mars" -> type "CR") s'il correspond à un type existant
+        if self.document_type_id is None and self.folder_id:
+            root = self.folder.get_ancestors(include_self=True)[0]
+            self.document_type = DocumentType.objects.filter(name=root.name).first()
         if not self.name and self.file:
             self.name = os.path.basename(self.file.name)[:200]
         file_changed = str(self.__dict__.get('file') or '') != self._orig_file_name

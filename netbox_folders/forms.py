@@ -7,7 +7,7 @@ from django.utils.translation import gettext_lazy as _
 
 from netbox.forms import NetBoxModelBulkEditForm, NetBoxModelFilterSetForm, NetBoxModelForm
 from utilities.forms.fields import (
-    CommentField, DynamicModelChoiceField, DynamicModelMultipleChoiceField, TagFilterField,
+    CommentField, DynamicModelChoiceField, DynamicModelMultipleChoiceField, SlugField, TagFilterField,
 )
 from utilities.forms.rendering import FieldSet
 from utilities.forms.widgets import DatePicker
@@ -15,9 +15,11 @@ from utilities.forms.widgets import DatePicker
 from netbox.context import current_request
 
 from .filing import find_month_folder, get_assigned_object, get_or_create_month_folder
-from .models import Document, Folder
+from .models import Document, DocumentType, Folder
 
 __all__ = (
+    'DocumentTypeFilterForm',
+    'DocumentTypeForm',
     'DocumentBulkEditForm',
     'DocumentFilterForm',
     'DocumentForm',
@@ -63,11 +65,33 @@ class FolderForm(NetBoxModelForm):
         self.fields['assigned_object_type'].queryset = ContentType.objects.all()
 
 
+class DocumentTypeForm(NetBoxModelForm):
+    slug = SlugField()
+    comments = CommentField()
+
+    fieldsets = (
+        FieldSet('name', 'slug', 'description', 'tags'),
+    )
+
+    class Meta:
+        model = DocumentType
+        fields = ('name', 'slug', 'description', 'comments', 'tags')
+
+
+class DocumentTypeFilterForm(NetBoxModelFilterSetForm):
+    model = DocumentType
+    fieldsets = (
+        FieldSet('q', 'filter_id', 'tag'),
+    )
+    tag = TagFilterField(model)
+
+
 class DocumentForm(NetBoxModelForm):
     """
     Deux façons de ranger un document :
     - choisir un dossier existant (choix manuel) ;
-    - laisser "Dossier" vide : le document est rangé dans "<année> / <mois>" de l'objet, créé si besoin.
+    - laisser "Dossier" vide : le document est rangé dans "<type> / <année> / <mois>" de l'objet (ou
+      "<année> / <mois>" sans type), créé si besoin.
       Le mois proposé est celui du jour de l'envoi, modifiable (ex. des CR de janvier envoyés en décembre).
     """
     # Objet porteur, transmis par l'onglet "Dossiers" (nécessaire pour le rangement automatique)
@@ -80,6 +104,12 @@ class DocumentForm(NetBoxModelForm):
         required=False,
         widget=forms.HiddenInput,
     )
+    document_type = DynamicModelChoiceField(
+        label=_('Document type'),
+        queryset=DocumentType.objects.all(),
+        required=False,
+        help_text=_('Automatic filing goes into "Type / Year / Month".'),
+    )
     folder = DynamicModelChoiceField(
         label=_('Folder'),
         queryset=Folder.objects.all(),
@@ -88,7 +118,7 @@ class DocumentForm(NetBoxModelForm):
             'assigned_object_type_id': '$assigned_object_type',
             'assigned_object_id': '$assigned_object_id',
         },
-        help_text=_('Leave empty to file the document automatically in the year / month folder below.'),
+        help_text=_('Leave empty to file the document automatically (type, year and month).'),
     )
     filing_year = forms.IntegerField(
         label=_('File under year'),
@@ -107,13 +137,13 @@ class DocumentForm(NetBoxModelForm):
 
     fieldsets = (
         # Seul le fichier est obligatoire ; les champs cachés (objet porteur) sont rendus à part par NetBox
-        FieldSet('file', 'folder', 'filing_year', 'filing_month', name=_('File and filing')),
+        FieldSet('file', 'document_type', 'filing_year', 'filing_month', 'folder', name=_('File and filing')),
         FieldSet('name', 'description', 'date', 'tags', name=_('Optional')),
     )
 
     class Meta:
         model = Document
-        fields = ('folder', 'file', 'name', 'date', 'description', 'comments', 'tags')
+        fields = ('document_type', 'folder', 'file', 'name', 'date', 'description', 'comments', 'tags')
         widgets = {
             'date': DatePicker(),
         }
@@ -147,23 +177,31 @@ class DocumentForm(NetBoxModelForm):
         user = getattr(request, 'user', None)
         if get_assigned_object(object_type, object_id, user) is None:
             raise forms.ValidationError({'folder': _('The object of this document does not exist.')})
-        if user is not None and find_month_folder(object_type, object_id, year, month) is None \
+        document_type = self.cleaned_data.get('document_type')
+        if user is not None and find_month_folder(object_type, object_id, year, month, document_type) is None \
                 and not user.has_perm('netbox_folders.add_folder'):
             raise forms.ValidationError({
                 'folder': _('This month has no folder yet and you are not allowed to create folders.')
             })
-        self._auto_filing = (object_type, object_id, year, month, user)
+        self._auto_filing = (object_type, object_id, year, month, user, document_type)
         return self.cleaned_data
 
     def save(self, *args, **kwargs):
         if self._auto_filing:
-            object_type, object_id, year, month, user = self._auto_filing
-            self.instance.folder = get_or_create_month_folder(object_type, object_id, year, month, user)
+            object_type, object_id, year, month, user, document_type = self._auto_filing
+            self.instance.folder = get_or_create_month_folder(
+                object_type, object_id, year, month, user, document_type=document_type,
+            )
         return super().save(*args, **kwargs)
 
 
 class DocumentBulkEditForm(NetBoxModelBulkEditForm):
     model = Document
+    document_type = DynamicModelChoiceField(
+        label=_('Document type'),
+        queryset=DocumentType.objects.all(),
+        required=False,
+    )
     folder = DynamicModelChoiceField(
         label=_('Folder'),
         queryset=Folder.objects.all(),
@@ -182,9 +220,9 @@ class DocumentBulkEditForm(NetBoxModelBulkEditForm):
     comments = CommentField()
 
     fieldsets = (
-        FieldSet('folder', 'date', 'description'),
+        FieldSet('document_type', 'folder', 'date', 'description'),
     )
-    nullable_fields = ('date', 'description', 'comments')
+    nullable_fields = ('document_type', 'date', 'description', 'comments')
 
 
 class FolderFilterForm(NetBoxModelFilterSetForm):
@@ -210,7 +248,12 @@ class DocumentFilterForm(NetBoxModelFilterSetForm):
     model = Document
     fieldsets = (
         FieldSet('q', 'filter_id', 'tag'),
-        FieldSet('folder_id', 'date_after', 'date_before', 'year', name=_('Attributes')),
+        FieldSet('document_type_id', 'folder_id', 'date_after', 'date_before', 'year', name=_('Attributes')),
+    )
+    document_type_id = DynamicModelMultipleChoiceField(
+        queryset=DocumentType.objects.all(),
+        required=False,
+        label=_('Document type'),
     )
     folder_id = DynamicModelMultipleChoiceField(
         queryset=Folder.objects.all(),

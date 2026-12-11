@@ -1,5 +1,6 @@
 """
-Rangement automatique d'un document dans un dossier "année / mois" de l'objet porteur.
+Rangement automatique d'un document dans un dossier "<type> / <année> / <mois>" de l'objet porteur
+("<année> / <mois>" à la racine si aucun type n'est choisi).
 """
 import re
 
@@ -91,18 +92,28 @@ def get_assigned_object(object_type, object_id, user=None):
     return queryset.filter(pk=object_id).first()
 
 
-def find_month_folder(object_type, object_id, year, month):
-    """Retourne le dossier "<année> / <mois>" de l'objet s'il existe déjà, sinon None."""
+def _type_root_name(document_type):
+    return document_type.name if document_type is not None else None
+
+
+def find_month_folder(object_type, object_id, year, month, document_type=None):
+    """Retourne le dossier "[<type> /] <année> / <mois>" de l'objet s'il existe déjà, sinon None."""
     year_name, _month_name = month_folder_names(int(year), int(month))
-    return Folder.objects.filter(
-        assigned_object_type=object_type, assigned_object_id=object_id,
-        name__in=month_folder_candidates(int(year), int(month)), parent__name=year_name, parent__parent__isnull=True,
-    ).first()
+    lookup = {
+        'assigned_object_type': object_type, 'assigned_object_id': object_id,
+        'name__in': month_folder_candidates(int(year), int(month)), 'parent__name': year_name,
+    }
+    root_name = _type_root_name(document_type)
+    if root_name is None:
+        lookup['parent__parent__isnull'] = True
+    else:
+        lookup.update({'parent__parent__name': root_name, 'parent__parent__parent__isnull': True})
+    return Folder.objects.filter(**lookup).first()
 
 
-def get_or_create_month_folder(object_type, object_id, year, month, user=None):
+def get_or_create_month_folder(object_type, object_id, year, month, user=None, document_type=None):
     """
-    Retourne le dossier "<année> / <mois>" de l'objet, en créant ce qui manque.
+    Retourne le dossier "[<type> /] <année> / <mois>" de l'objet, en créant ce qui manque.
     Un dossier existant portant exactement le même nom est réutilisé (y compris s'il a été créé à la main).
     """
     if not 1 <= int(month) <= 12:
@@ -123,5 +134,7 @@ def get_or_create_month_folder(object_type, object_id, year, month, user=None):
         folder.save()
         return folder
 
-    year_folder = _get_or_create(None, year_name)
+    root_name = _type_root_name(document_type)
+    root = _get_or_create(None, root_name) if root_name else None
+    year_folder = _get_or_create(root, year_name)
     return _get_or_create(year_folder, month_name, month_folder_candidates(int(year), int(month)))

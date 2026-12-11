@@ -13,8 +13,52 @@ from utilities.views import ConditionalLoginRequiredMixin, ViewTab, get_default_
 
 from . import filtersets, forms, tables
 from .filing import folder_sort_key
-from .models import Document, Folder
+from .models import Document, DocumentType, Folder
 from .utils import get_supported_models
+
+
+#
+# Types de document
+#
+
+@register_model_view(DocumentType, 'list', path='', detail=False)
+class DocumentTypeListView(generic.ObjectListView):
+    queryset = DocumentType.objects.annotate(
+        document_count=count_related(Document, 'document_type'),
+    )
+    filterset = filtersets.DocumentTypeFilterSet
+    filterset_form = forms.DocumentTypeFilterForm
+    table = tables.DocumentTypeTable
+
+
+@register_model_view(DocumentType)
+class DocumentTypeView(generic.ObjectView):
+    queryset = DocumentType.objects.all()
+
+    def get_extra_context(self, request, instance):
+        documents = Document.objects.restrict(request.user, 'view').filter(document_type=instance)
+        return {
+            'document_count': documents.count(),
+        }
+
+
+@register_model_view(DocumentType, 'add', detail=False)
+@register_model_view(DocumentType, 'edit')
+class DocumentTypeEditView(generic.ObjectEditView):
+    queryset = DocumentType.objects.all()
+    form = forms.DocumentTypeForm
+
+
+@register_model_view(DocumentType, 'delete')
+class DocumentTypeDeleteView(generic.ObjectDeleteView):
+    queryset = DocumentType.objects.all()
+
+
+@register_model_view(DocumentType, 'bulk_delete', path='delete', detail=False)
+class DocumentTypeBulkDeleteView(generic.BulkDeleteView):
+    queryset = DocumentType.objects.all()
+    filterset = filtersets.DocumentTypeFilterSet
+    table = tables.DocumentTypeTable
 
 
 #
@@ -95,7 +139,7 @@ class FolderBulkDeleteView(generic.BulkDeleteView):
 
 @register_model_view(Document, 'list', path='', detail=False)
 class DocumentListView(generic.ObjectListView):
-    queryset = Document.objects.prefetch_related('folder', 'folder__assigned_object')
+    queryset = Document.objects.prefetch_related('folder', 'folder__assigned_object', 'document_type')
     filterset = filtersets.DocumentFilterSet
     filterset_form = forms.DocumentFilterForm
     table = tables.DocumentTable

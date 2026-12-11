@@ -13,6 +13,19 @@ menu = PluginMenu(
                 permissions=['netbox_folders.view_folder'],
             ),
             PluginMenuItem(
+                link='plugins:netbox_folders:documenttype_list',
+                link_text=_('Document types'),
+                permissions=['netbox_folders.view_documenttype'],
+                buttons=(
+                    PluginMenuButton(
+                        link='plugins:netbox_folders:documenttype_add',
+                        title=_('Add'),
+                        icon_class='mdi mdi-plus-thick',
+                        permissions=['netbox_folders.add_documenttype'],
+                    ),
+                ),
+            ),
+            PluginMenuItem(
                 link='plugins:netbox_folders:document_list',
                 link_text=_('Documents'),
                 permissions=['netbox_folders.view_document'],
