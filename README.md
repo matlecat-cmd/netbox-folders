@@ -90,9 +90,10 @@ par défaut du plugin (25 Mo) est alignée dessus ; si vous l'augmentez, augment
 
 ### Utilisation
 
+0. Une fois : menu **Dossiers › Types de document**, créer les types utilisés (ex. `CR`, `Devis`, `Contrats`).
 1. Ouvrir un équipement (ou une baie...) → onglet **Dossiers** → **Ajouter un document**.
-2. Laisser **Dossier** vide : le document est rangé automatiquement dans `<année> / <mois>` (ex. `2026 / Décembre`),
-   créés si besoin. Le mois proposé est celui de l'envoi ; on peut en choisir un autre (ex. des comptes rendus de
+2. Choisir le **Type de document** et laisser **Dossier** vide : le document est rangé automatiquement dans
+   `<type> / <année> / <mois>` (ex. `CR / 2026 / Décembre`), créés si besoin. Sans type : `<année> / <mois>`. Le mois proposé est celui de l'envoi ; on peut en choisir un autre (ex. des comptes rendus de
    janvier envoyés en décembre → `2026 / Janvier`).
 3. Ou choisir un dossier existant : le choix manuel est prioritaire. On peut aussi créer ses propres dossiers
    (**Nouveau dossier**, sous-dossiers), par exemple `Contrats`.
@@ -108,11 +109,15 @@ onglet sans le télécharger (PDF, images, texte ; les autres formats ouvrent la
 icônes : **télécharger**, **détails**, **modifier** et **supprimer** (en bout de ligne). Chaque dossier a aussi son menu **⋯** (ajouter un
 document, ajouter un sous-dossier, modifier, supprimer).
 
-Menu **Dossiers** : liste de tous les dossiers et documents, filtrables (objet, dossier, année, période, recherche).
+Renommer un type renomme aussi ses dossiers ; un type utilisé par des documents ne peut pas être supprimé. Un document
+déposé à la main dans un dossier prend le type de son dossier de premier niveau (ex. `CR / 2026 / Mars` → `CR`).
+
+Menu **Dossiers** : liste de tous les dossiers et documents, filtrables (type, objet, dossier, année, période, recherche).
 Les documents apparaissent dans la recherche globale de NetBox (nom, description, commentaires ; pas le contenu des PDF).
 
 ### API REST
 
+- `/api/plugins/folders/document-types/`
 - `/api/plugins/folders/folders/`
 - `/api/plugins/folders/documents/` (envoi en multipart)
 
@@ -120,9 +125,9 @@ Avec un jeton v2 de NetBox 4.7, `$TOKEN` vaut `nbt_<clé>.<jeton>` (en-tête `Be
 avec `Authorization: Token <jeton>`.
 
 ```bash
-# Envoyer un compte rendu rangé automatiquement (mois courant, ou filing_year / filing_month)
+# Envoyer un compte rendu rangé automatiquement dans <type> / <année> / <mois> (document_type = ID du type)
 curl -X POST -H "Authorization: Bearer $TOKEN" \
-  -F assigned_object_type=dcim.device -F assigned_object_id=42 -F filing_year=2026 -F filing_month=1 \
+  -F document_type=1 -F assigned_object_type=dcim.device -F assigned_object_id=42 -F filing_year=2026 -F filing_month=1 \
   -F file=@CR.pdf https://netbox.example.com/api/plugins/folders/documents/
 
 # Envoyer un document dans le dossier 12
@@ -138,7 +143,8 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/jso
 
 ### Permissions
 
-Permissions NetBox classiques : `netbox_folders.{view,add,change,delete}_{folder,document}`, contraintes incluses.
+Permissions NetBox classiques : `netbox_folders.{view,add,change,delete}_{documenttype,folder,document}`, contraintes incluses.
+Pour réserver la liste des types à un responsable, ne donner `add/change/delete_documenttype` qu'à lui.
 Le téléchargement passe par `/plugins/folders/documents/<id>/download/`, qui vérifie la permission `view_document`.
 
 Limite connue : comme les pièces jointes images natives de NetBox, le fichier reste aussi accessible par son URL
@@ -231,8 +237,10 @@ it, raise the web server limit too.
 
 ### Usage
 
+0. Once: **Folders › Document types** menu, create the types you use (e.g. `CR`, `Quotes`, `Contracts`).
 1. Open a device (or rack...) → **Folders** tab → **Add document**.
-2. Leave **Folder** empty: the document is filed under `<year> / <month>`, created if needed. The suggested month is
+2. Pick the **Document type** and leave **Folder** empty: the document is filed under `<type> / <year> / <month>`,
+   created if needed (`<year> / <month>` without a type). The suggested month is
    the upload month; you can pick another one (e.g. January reports uploaded in December).
 3. Or pick an existing folder: a manual choice always wins. You can also create your own folders and subfolders.
 
@@ -246,12 +254,16 @@ Month folders are displayed in calendar order. Clicking a document name opens it
 (PDF, images, text; other formats open the document page). On the right, four icons: **download**, **details**,
 **edit** and **delete** (last). Each folder also has a **⋯** menu (add document, add subfolder, edit, delete).
 
-The **Folders** menu lists all folders and documents, with filters (object, folder, year, date range, search). Documents
+Renaming a type also renames its folders; a type used by documents cannot be deleted. A document put into a folder by
+hand takes the type of its top-level folder.
+
+The **Folders** menu lists all folders and documents, with filters (type, object, folder, year, date range, search). Documents
 show up in NetBox global search (name, description, comments; not the PDF contents). The UI is available in English and
 French.
 
 ### REST API
 
+- `/api/plugins/folders/document-types/`
 - `/api/plugins/folders/folders/`
 - `/api/plugins/folders/documents/` (multipart upload)
 
@@ -259,9 +271,9 @@ With a NetBox 4.7 v2 token, `$TOKEN` is `nbt_<key>.<token>` (`Bearer` header). A
 `Authorization: Token <token>`.
 
 ```bash
-# Upload a report with automatic filing (current month, or filing_year / filing_month)
+# Upload a report filed under <type> / <year> / <month> (document_type = type ID)
 curl -X POST -H "Authorization: Bearer $TOKEN" \
-  -F assigned_object_type=dcim.device -F assigned_object_id=42 -F filing_year=2026 -F filing_month=1 \
+  -F document_type=1 -F assigned_object_type=dcim.device -F assigned_object_id=42 -F filing_year=2026 -F filing_month=1 \
   -F file=@report.pdf https://netbox.example.com/api/plugins/folders/documents/
 
 # Upload a document into folder 12
@@ -277,7 +289,8 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/jso
 
 ### Permissions
 
-Standard NetBox permissions: `netbox_folders.{view,add,change,delete}_{folder,document}`, constraints included.
+Standard NetBox permissions: `netbox_folders.{view,add,change,delete}_{documenttype,folder,document}`, constraints included.
+To keep the type list in one person's hands, grant `add/change/delete_documenttype` to that person only.
 Downloads go through `/plugins/folders/documents/<id>/download/`, which checks the `view_document` permission.
 
 Known limitation: like NetBox's native image attachments, the file is also reachable at
