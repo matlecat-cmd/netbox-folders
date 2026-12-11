@@ -258,3 +258,33 @@ msgstr "Le rangement automatique se fait dans « Type / Année / Mois »."
 
 msgid "Leave empty to file the document automatically (type, year and month)."
 msgstr "Laisser vide pour ranger le document automatiquement (type, année et mois)."
+
+msgid "common folder"
+msgstr "dossier commun"
+
+msgid "common folders"
+msgstr "dossiers communs"
+
+msgid "Common folder"
+msgstr "Dossier commun"
+
+msgid "Common folder (all objects)"
+msgstr "Dossier commun (tous les objets)"
+
+msgid "Shown as a top-level folder on every object."
+msgstr "Affiché comme dossier de premier niveau sur chaque objet."
+
+msgid "File into"
+msgstr "Ranger dans"
+
+msgid "Common folder (CR, Quotes...). The document goes into \"Folder / Year / Month\"."
+msgstr "Dossier commun (CR, Devis…). Le document va dans « Dossier / Année / Mois »."
+
+msgid "Or a specific folder"
+msgstr "Ou un dossier précis"
+
+msgid "Manual choice: the document goes directly into this folder (year and month are ignored)."
+msgstr "Choix manuel : le document va directement dans ce dossier (année et mois ignorés)."
+
+msgid "No folders yet. Create common folders (CR, Quotes...) in the Folders menu, or a folder for this object only with New folder."
+msgstr "Aucun dossier. Créez des dossiers communs (CR, Devis…) dans le menu Dossiers, ou un dossier propre à cet objet avec Nouveau dossier."

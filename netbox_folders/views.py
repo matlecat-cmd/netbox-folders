@@ -288,11 +288,21 @@ class ObjectFoldersView(ConditionalLoginRequiredMixin, View):
 
         for folder in folders:
             folder.total_documents = _total(folder)
+            folder.common_folder = None
+            folder.is_virtual = False
+
+        # Dossier racine portant le nom d'un dossier commun (CR, Devis...) : marqué comme tel. Il n'apparaît sur un
+        # objet qu'au premier document rangé dedans ; "Ajouter un document" y range ensuite en année / mois.
+        roots = children.get(None, [])
+        commons = {c.name: c for c in DocumentType.objects.restrict(request.user, 'view')}
+        for folder in roots:
+            folder.common_folder = commons.get(folder.name)
+        roots.sort(key=lambda f: (f.common_folder is None, folder_sort_key(f.name)))
 
         return render(request, 'netbox_folders/object_folders.html', {
             'object': obj,
             'object_type': object_type,
-            'root_folders': children.get(None, []),
+            'root_folders': roots,
             'base_template': get_default_template(model),
             'tab': self.tab,
         })

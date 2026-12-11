@@ -21,14 +21,15 @@ __all__ = (
 
 class DocumentType(NetBoxModel):
     """
-    Type de document (CR, Devis, Contrats...). Liste éditable dans NetBox. Le rangement automatique classe un
-    document sous "<type> / <année> / <mois>" de son objet.
+    Dossier commun (CR, Devis, Contrats...) : créé une fois dans le menu Dossiers, il apparaît sur chaque objet.
+    Le rangement automatique classe un document sous "<dossier commun> / <année> / <mois>" de son objet.
+    (Nom technique historique : DocumentType ; champ "document_type" sur Document et dans l'API.)
     """
     name = models.CharField(
         verbose_name=_('name'),
         max_length=100,
         unique=True,
-        help_text=_('Also used as the name of the top-level folder for automatic filing.'),
+        help_text=_('Shown as a top-level folder on every object.'),
     )
     slug = models.SlugField(
         verbose_name=_('slug'),
@@ -47,8 +48,8 @@ class DocumentType(NetBoxModel):
 
     class Meta:
         ordering = ('name',)
-        verbose_name = _('document type')
-        verbose_name_plural = _('document types')
+        verbose_name = _('common folder')
+        verbose_name_plural = _('common folders')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -246,7 +247,7 @@ class Document(NetBoxModel):
         related_name='documents',
         blank=True,
         null=True,
-        verbose_name=_('document type'),
+        verbose_name=_('common folder'),
     )
     name = models.CharField(
         verbose_name=_('name'),

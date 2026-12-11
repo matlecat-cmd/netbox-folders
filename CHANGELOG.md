@@ -1,12 +1,14 @@
 # Changelog
 
 ## 0.4.0 (en cours, branche `test`)
-- Types de document (CR, Devis, Contrats…) : liste éditable dans NetBox (menu Dossiers › Types de document, API
-  `/api/plugins/folders/document-types/`). Migration `0003`.
-- Rangement automatique sous « Type / Année / Mois » quand un type est choisi à l'envoi (sans type : « Année / Mois »
-  comme avant). Un document déposé à la main dans un dossier prend le type de son dossier de premier niveau.
-- Renommer un type renomme aussi ses dossiers de premier niveau. Un type utilisé ne peut pas être supprimé.
-- Filtre et colonne « Type » dans la liste des documents.
+- Dossiers communs (CR, Devis, Contrats…) : créés une fois dans le menu **Dossiers › Dossiers** (bouton Ajouter),
+  utilisables sur tous les équipements. Migration `0003` (modèle technique `DocumentType`, API
+  `/api/plugins/folders/document-types/`).
+- Formulaire d'envoi : **Ranger dans** un dossier commun → rangement automatique « Dossier / Année / Mois ». Le dossier
+  n'apparaît sur un équipement qu'à son premier document ; son menu ⋯ › Ajouter un document range ensuite dedans.
+- Renommer un dossier commun le renomme sur tous les équipements. Un dossier commun qui contient des documents ne peut
+  pas être supprimé.
+- Le menu ne liste plus les dossiers par équipement (ils restent dans l'onglet Dossiers de chaque objet).
 
 ## 0.3.1
 - Dossiers de mois nommés sans numéro (« Décembre » au lieu de « 12 - Décembre ») et affichés dans l'ordre du calendrier.

@@ -8,13 +8,8 @@ menu = PluginMenu(
     groups=(
         (_('Folders'), (
             PluginMenuItem(
-                link='plugins:netbox_folders:folder_list',
-                link_text=_('Folders'),
-                permissions=['netbox_folders.view_folder'],
-            ),
-            PluginMenuItem(
                 link='plugins:netbox_folders:documenttype_list',
-                link_text=_('Document types'),
+                link_text=_('Folders'),
                 permissions=['netbox_folders.view_documenttype'],
                 buttons=(
                     PluginMenuButton(

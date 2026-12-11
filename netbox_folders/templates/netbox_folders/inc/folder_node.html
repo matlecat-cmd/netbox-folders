@@ -3,32 +3,37 @@
   <details{% if depth == 0 %} open{% endif %}>
     <summary class="d-flex align-items-center gap-2 py-1 nbf-row" title="{% trans "Expand / collapse" %}">
       <i class="mdi mdi-chevron-right nbf-toggle text-secondary"></i>
-      <i class="mdi mdi-folder-outline text-warning"></i>
-      <a href="{{ folder.get_absolute_url }}" class="fw-bold">{{ folder.name }}</a>
+      <i class="mdi {% if folder.common_folder %}mdi-folder-star-outline{% else %}mdi-folder-outline{% endif %} text-warning"{% if folder.common_folder %} title="{% trans "Common folder (all objects)" %}"{% endif %}></i>
+      {% if folder.is_virtual %}
+        <span class="fw-bold">{{ folder.name }}</span>
+      {% else %}
+        <a href="{{ folder.get_absolute_url }}" class="fw-bold">{{ folder.name }}</a>
+      {% endif %}
       <span class="badge text-bg-secondary" title="{% trans "Documents (including subfolders)" %}">{{ folder.total_documents }}</span>
       {% if folder.description %}<span class="text-muted small">{{ folder.description }}</span>{% endif %}
-      {% if perms.netbox_folders.add_document or perms.netbox_folders.add_folder or perms.netbox_folders.change_folder or perms.netbox_folders.delete_folder %}
+      {% if perms.netbox_folders.add_document or not folder.is_virtual and perms.netbox_folders.add_folder or not folder.is_virtual and perms.netbox_folders.change_folder or not folder.is_virtual and perms.netbox_folders.delete_folder %}
         <span class="ms-auto dropdown nbf-actions">
           <button type="button" class="btn btn-sm btn-ghost-secondary nbf-more" data-bs-toggle="dropdown" aria-expanded="false" title="{% trans "Actions" %}">
             <i class="mdi mdi-dots-horizontal"></i>
           </button>
           <ul class="dropdown-menu dropdown-menu-end">
             {% if perms.netbox_folders.add_document %}
-              <li><a class="dropdown-item" href="{% url 'plugins:netbox_folders:document_add' %}?folder={{ folder.pk }}&assigned_object_type={{ folder.assigned_object_type_id }}&assigned_object_id={{ folder.assigned_object_id }}&return_url={{ request.path|urlencode }}">
+              {# Dossier commun : rangement automatique dessous (année / mois) ; autre dossier : dépôt direct dedans #}
+              <li><a class="dropdown-item" href="{% url 'plugins:netbox_folders:document_add' %}?{% if folder.common_folder %}document_type={{ folder.common_folder.pk }}{% else %}folder={{ folder.pk }}{% endif %}&assigned_object_type={{ folder.assigned_object_type_id }}&assigned_object_id={{ folder.assigned_object_id }}&return_url={{ request.path|urlencode }}">
                 <i class="mdi mdi-file-upload-outline"></i> {% trans "Add document" %}
               </a></li>
             {% endif %}
-            {% if perms.netbox_folders.add_folder %}
+            {% if perms.netbox_folders.add_folder and not folder.is_virtual %}
               <li><a class="dropdown-item" href="{% url 'plugins:netbox_folders:folder_add' %}?parent={{ folder.pk }}&assigned_object_type={{ folder.assigned_object_type_id }}&assigned_object_id={{ folder.assigned_object_id }}&return_url={{ request.path|urlencode }}">
                 <i class="mdi mdi-folder-plus-outline"></i> {% trans "Add subfolder" %}
               </a></li>
             {% endif %}
-            {% if perms.netbox_folders.change_folder %}
+            {% if perms.netbox_folders.change_folder and not folder.is_virtual %}
               <li><a class="dropdown-item" href="{% url 'plugins:netbox_folders:folder_edit' pk=folder.pk %}?return_url={{ request.path|urlencode }}">
                 <i class="mdi mdi-pencil"></i> {% trans "Edit" %}
               </a></li>
             {% endif %}
-            {% if perms.netbox_folders.delete_folder %}
+            {% if perms.netbox_folders.delete_folder and not folder.is_virtual %}
               <li><hr class="dropdown-divider"></li>
               <li><a class="dropdown-item text-danger" href="{% url 'plugins:netbox_folders:folder_delete' pk=folder.pk %}?return_url={{ request.path|urlencode }}">
                 <i class="mdi mdi-trash-can-outline"></i> {% trans "Delete" %}

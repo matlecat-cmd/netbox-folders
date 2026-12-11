@@ -105,20 +105,20 @@ class DocumentForm(NetBoxModelForm):
         widget=forms.HiddenInput,
     )
     document_type = DynamicModelChoiceField(
-        label=_('Document type'),
+        label=_('File into'),
         queryset=DocumentType.objects.all(),
         required=False,
-        help_text=_('Automatic filing goes into "Type / Year / Month".'),
+        help_text=_('Common folder (CR, Quotes...). The document goes into "Folder / Year / Month".'),
     )
     folder = DynamicModelChoiceField(
-        label=_('Folder'),
+        label=_('Or a specific folder'),
         queryset=Folder.objects.all(),
         required=False,
         query_params={
             'assigned_object_type_id': '$assigned_object_type',
             'assigned_object_id': '$assigned_object_id',
         },
-        help_text=_('Leave empty to file the document automatically (type, year and month).'),
+        help_text=_('Manual choice: the document goes directly into this folder (year and month are ignored).'),
     )
     filing_year = forms.IntegerField(
         label=_('File under year'),
@@ -198,7 +198,7 @@ class DocumentForm(NetBoxModelForm):
 class DocumentBulkEditForm(NetBoxModelBulkEditForm):
     model = Document
     document_type = DynamicModelChoiceField(
-        label=_('Document type'),
+        label=_('Common folder'),
         queryset=DocumentType.objects.all(),
         required=False,
     )
@@ -253,7 +253,7 @@ class DocumentFilterForm(NetBoxModelFilterSetForm):
     document_type_id = DynamicModelMultipleChoiceField(
         queryset=DocumentType.objects.all(),
         required=False,
-        label=_('Document type'),
+        label=_('Common folder'),
     )
     folder_id = DynamicModelMultipleChoiceField(
         queryset=Folder.objects.all(),
