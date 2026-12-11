@@ -262,8 +262,8 @@ class ObjectFoldersView(ConditionalLoginRequiredMixin, View):
             .order_by('name')
         )
         documents = Document.objects.restrict(request.user, 'view').filter(folder__in=folders)
-        # Documents les plus récents en premier dans chaque dossier
-        documents = documents.order_by('-date', 'name')
+        # Most recently added documents first in each folder
+        documents = documents.order_by('-created', '-pk')
 
         docs_by_folder = defaultdict(list)
         for document in documents:

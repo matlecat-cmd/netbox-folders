@@ -11,6 +11,7 @@
   pas être supprimé.
 - Le menu ne liste plus les dossiers par équipement (ils restent dans l'onglet de chaque objet).
 - L'onglet « Dossiers » des équipements devient « Documents ». Le formulaire n'a plus qu'un seul champ « Ranger dans » : modèles de dossiers (+ année/mois) depuis l'onglet, ou dossier existant depuis le menu « ⋯ » d'un dossier et en modification.
+- Dans l'onglet, les documents d'un dossier sont triés du plus récemment ajouté au plus ancien.
 
 ## 0.3.1
 - Dossiers de mois nommés sans numéro (« Décembre » au lieu de « 12 - Décembre ») et affichés dans l'ordre du calendrier.
