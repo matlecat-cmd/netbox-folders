@@ -297,3 +297,9 @@ msgstr "Par défaut : le mois en cours."
 
 msgid "Automatic filing is only available from the \"Documents\" tab of an object."
 msgstr "Le rangement automatique n'est disponible que depuis l'onglet « Documents » d'un objet."
+
+msgid "Tags"
+msgstr "Étiquettes"
+
+msgid "Date added"
+msgstr "Date d'ajout"

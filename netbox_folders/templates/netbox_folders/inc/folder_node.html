@@ -58,6 +58,7 @@
               <th>{% trans "Document" %}</th>
               <th>{% trans "Date" %}</th>
               <th>{% trans "Size" %}</th>
+              <th>{% trans "Tags" %}</th>
               <th>{% trans "Description" %}</th>
               <th></th>
             </tr>
@@ -75,8 +76,10 @@
                     <a href="{{ document.get_absolute_url }}">{{ document }}</a>
                   {% endif %}
                 </td>
-                <td class="text-nowrap">{{ document.date|default:"—" }}</td>
+                {# Date du document si renseignée, sinon date d'ajout (en gris) #}
+                <td class="text-nowrap">{% if document.date %}{{ document.date|date:"Y-m-d" }}{% else %}<span class="text-muted" title="{% trans "Date added" %}">{{ document.created|date:"Y-m-d" }}</span>{% endif %}</td>
                 <td class="text-nowrap">{{ document.size|filesizeformat }}</td>
+                <td>{% for tag in document.tags.all %}{% tag tag 'plugins:netbox_folders:document_list' %}{% endfor %}</td>
                 <td>{{ document.description|default:"" }}</td>
                 <td class="text-end text-nowrap nbf-doc-actions">
                   <a href="{% url 'plugins:netbox_folders:document_download' pk=document.pk %}" class="btn btn-sm btn-primary" title="{% trans "Download" %}">
