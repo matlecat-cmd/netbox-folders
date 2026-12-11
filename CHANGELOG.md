@@ -4,8 +4,9 @@
 - Dossiers communs (CR, Devis, Contrats…) : créés une fois dans le menu **Dossiers › Dossiers** (bouton Ajouter),
   utilisables sur tous les équipements. Migration `0003` (modèle technique `DocumentType`, API
   `/api/plugins/folders/document-types/`).
-- Formulaire d'envoi : **Ranger dans** un dossier commun → rangement automatique « Dossier / Année / Mois ». Le dossier
-  n'apparaît sur un équipement qu'à son premier document ; son menu ⋯ › Ajouter un document range ensuite dedans.
+- Formulaire d'envoi : **Ranger dans** un dossier commun → rangement automatique « Dossier / Année / Mois ». Les
+  dossiers communs s'affichent sur chaque équipement dès leur création (vides, rien n'est créé en base avant le premier
+  document) ; leur menu ⋯ › Ajouter un document range directement dedans.
 - Renommer un dossier commun le renomme sur tous les équipements. Un dossier commun qui contient des documents ne peut
   pas être supprimé.
 - Le menu ne liste plus les dossiers par équipement (ils restent dans l'onglet Dossiers de chaque objet).

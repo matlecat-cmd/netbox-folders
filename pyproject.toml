@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "netbox-folders"
-version = "0.4.0.dev2"
+version = "0.4.0.dev3"
 description = "Plugin NetBox : dossiers et documents (comptes rendus d'intervention) rattachés aux objets NetBox"
 readme = "README.md"
 requires-python = ">=3.12"
