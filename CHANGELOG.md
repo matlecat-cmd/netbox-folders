@@ -4,9 +4,9 @@
 - Modèles de dossiers (CR, Devis, Contrats…) : créés une fois dans le menu **Dossiers › Modèles de dossiers** (bouton Ajouter),
   utilisables sur tous les équipements. Migration `0003` (modèle technique `DocumentType`, API
   `/api/plugins/folders/document-types/`).
-- Formulaire d'envoi : **Ranger dans** un modèle de dossier → rangement automatique « Dossier / Année / Mois ». Les
-  modèles de dossiers s'affichent sur chaque équipement dès leur création (vides, rien n'est créé en base avant le premier
-  document) ; leur menu ⋯ › Ajouter un document range directement dedans.
+- Formulaire d'envoi : **Ranger dans** un modèle de dossier → rangement automatique « Dossier / Année / Mois ». Un modèle
+  de dossier n'apparaît sur un équipement qu'à son premier document ; son menu ⋯ › Ajouter un document range ensuite
+  dedans.
 - Renommer un modèle de dossier le renomme sur tous les équipements. Un modèle de dossier qui contient des documents ne peut
   pas être supprimé.
 - Le menu ne liste plus les dossiers par équipement (ils restent dans l'onglet de chaque objet).

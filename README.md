@@ -94,9 +94,8 @@ par défaut du plugin (25 Mo) est alignée dessus ; si vous l'augmentez, augment
    (ex. `CR`, `Devis`, `Contrats`).
 1. Ouvrir un équipement (ou une baie...) → onglet **Documents** → **Ajouter un document**.
 2. Choisir **Ranger dans** (`CR`, `Devis`...) : le document est rangé automatiquement dans
-   `<dossier> / <année> / <mois>` (ex. `CR / 2026 / Décembre`), créés si besoin. Les modèles de dossiers s'affichent sur
-   chaque équipement dès leur création (vides au départ) ; leur menu **⋯ › Ajouter un document** range directement
-   dedans.
+   `<dossier> / <année> / <mois>` (ex. `CR / 2026 / Décembre`), créés si besoin. Un modèle de dossier n'apparaît sur un
+   équipement qu'à son premier document ; ensuite, son menu **⋯ › Ajouter un document** range directement dedans.
    Sans modèle de dossier : `<année> / <mois>`. Le mois proposé est celui de l'envoi ; on peut en choisir un autre (ex. des comptes rendus de
    janvier envoyés en décembre → `2026 / Janvier`).
 3. Ou choisir un dossier existant : le choix manuel est prioritaire. On peut aussi créer ses propres dossiers
@@ -246,8 +245,8 @@ it, raise the web server limit too.
    `Contracts`).
 1. Open a device (or rack...) → **Documents** tab → **Add document**.
 2. Pick **File into** (`CR`, `Quotes`...): the document is filed under `<folder> / <year> / <month>`, created if
-   needed. Folder templates show on every device as soon as they are created (empty at first);
-   their **⋯ › Add document** menu files straight into them. Without a folder template: `<year> / <month>`. The suggested month is
+   needed. A folder template shows up on a device with its first document; after that,
+   its **⋯ › Add document** menu files straight into it. Without a folder template: `<year> / <month>`. The suggested month is
    the upload month; you can pick another one (e.g. January reports uploaded in December).
 3. Or pick an existing folder: a manual choice always wins. You can also create your own folders and subfolders.
 

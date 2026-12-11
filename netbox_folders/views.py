@@ -1,5 +1,4 @@
 from collections import defaultdict
-from types import SimpleNamespace
 
 from django.contrib.contenttypes.models import ContentType
 from django.http import FileResponse, Http404
@@ -292,22 +291,12 @@ class ObjectFoldersView(ConditionalLoginRequiredMixin, View):
             folder.common_folder = None
             folder.is_virtual = False
 
-        # Dossiers communs (CR, Devis...) : affichés sur chaque objet dès leur création, même vides. Un dossier racine
-        # du même nom est le dossier commun "réel" de l'objet ; sinon une ligne vide est affichée (rien n'est créé en
-        # base avant le premier document).
+        # Dossier racine portant le nom d'un modèle de dossier (CR, Devis...) : marqué comme tel. Il n'apparaît sur
+        # un objet qu'au premier document rangé dedans ; "Ajouter un document" y range ensuite en année / mois.
         roots = children.get(None, [])
-        by_name = {f.name: f for f in roots}
+        templates = {t.name: t for t in DocumentType.objects.restrict(request.user, 'view')}
         for folder in roots:
-            folder.common_folder = None
-        for common in DocumentType.objects.restrict(request.user, 'view'):
-            if common.name in by_name:
-                by_name[common.name].common_folder = common
-            else:
-                roots.append(SimpleNamespace(
-                    name=common.name, description=common.description, common_folder=common, is_virtual=True,
-                    total_documents=0, child_list=[], document_list=[],
-                    assigned_object_type_id=object_type.pk, assigned_object_id=obj.pk,
-                ))
+            folder.common_folder = templates.get(folder.name)
         roots.sort(key=lambda f: (f.common_folder is None, folder_sort_key(f.name)))
 
         return render(request, 'netbox_folders/object_folders.html', {
