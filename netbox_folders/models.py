@@ -9,6 +9,7 @@ from django.utils.text import get_valid_filename
 from django.utils.translation import gettext_lazy as _
 
 from netbox.models import NetBoxModel
+from utilities.views import get_action_url
 
 from .utils import get_plugin_setting, get_supported_labels
 
@@ -152,7 +153,8 @@ class Folder(NetBoxModel):
         obj = self.assigned_object
         if obj is None:
             return None
-        return reverse(f'{obj._meta.app_label}:{obj._meta.model_name}_folders', kwargs={'pk': obj.pk})
+        # get_action_url() ajoute l'espace de noms "plugins:" pour les objets d'un autre plugin (ex. netbox_contract)
+        return get_action_url(obj, action='folders', kwargs={'pk': obj.pk})
 
     @property
     def path(self):
